@@ -1175,6 +1175,7 @@ button.copilot-agent-icon-button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  flex-basis: 0;
 }
 
 .copilot-agent-dashboard {
@@ -2028,7 +2029,8 @@ html[data-copilot-theme="dark"] .fleet-face {
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.4rem;
+  flex-shrink: 0;
 }
 
 .copilot-conversation-title > div {
@@ -2060,7 +2062,28 @@ html[data-copilot-theme="dark"] .fleet-face {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 1rem 1.15rem;
+  padding: 0.6rem 0.85rem;
+}
+
+.copilot-open-conversation {
+  align-self: flex-start;
+  flex-shrink: 0;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.copilot-chat-error {
+  flex: 0 1 auto;
+  max-height: 5rem;
+  overflow: auto;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.6rem;
+  border-left: 2px solid var(--focus);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.copilot-chat-error pre {
+  white-space: pre-wrap;
 }
 
 .copilot-messages-wrap {
@@ -2559,17 +2582,90 @@ html[data-copilot-theme="dark"] .fleet-face {
 
 .copilot-composer {
   flex-shrink: 0;
-  border-top: 1px solid var(--hair);
-  padding-top: 0.85rem;
+  min-width: 0;
+  padding-top: 0.4rem;
+}
+
+.desktop-update-toast {
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(28rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 0.85rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 1px solid var(--focus);
+  border-radius: 0.7rem;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 4px 18px #0004;
+}
+.desktop-update-toast > div {
+  flex: 1 1 100%;
+}
+.desktop-update-toast p {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}
+.desktop-widget .desktop-update-toast {
+  right: 0.4rem;
+  bottom: 0.4rem;
+  width: calc(100vw - 0.8rem);
+}
+
+.fleet-panel {
+  margin-block: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--hair);
+  border-radius: 0.6rem;
+}
+.fleet-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.fleet-panel details,
+.fleet-task {
+  margin-block: 0.65rem;
+}
+.fleet-panel label {
+  display: block;
+  margin-block: 0.5rem;
+}
+.fleet-panel input:not([type="checkbox"]),
+.fleet-panel textarea,
+.fleet-panel select {
+  width: 100%;
+}
+.fleet-panel input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+.fleet-panel pre {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.fleet-panel small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fleet-fingerprint {
+  overflow-wrap: anywhere;
+  font-family: monospace;
 }
 
 .copilot-composer-input {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  min-width: 0;
   border: 1px solid var(--hair);
-  border-radius: var(--r-row);
-  padding: 0.35rem;
+  border-radius: 0.9rem;
+  background: var(--raised);
+  padding: 0.4rem;
 }
 
 .copilot-composer-input:focus-within {
@@ -2578,8 +2674,41 @@ html[data-copilot-theme="dark"] .fleet-face {
 
 .copilot-composer-add {
   flex: 0 0 auto;
-  font-size: 1.3rem;
+}
+
+.copilot-composer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.copilot-composer .copilot-composer-toolbar :is(button, select) {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 30px;
   padding: 0.3rem 0.5rem;
+  font-size: max(0.8rem, 12px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.copilot-composer-toolbar .copilot-composer-agent,
+.copilot-composer-toolbar .copilot-composer-model {
+  flex: 0 1 auto;
+  max-width: min(15rem, 38%);
+}
+
+.copilot-composer-primary {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.copilot-composer-add span {
+  font-size: 1.1em;
 }
 
 .copilot-composer label {
@@ -2590,10 +2719,21 @@ html[data-copilot-theme="dark"] .fleet-face {
   font-weight: 500;
 }
 
+.copilot-composer .copilot-prompt-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .copilot-composer textarea {
   min-width: 0;
   width: 100%;
-  height: 4.25rem;
+  height: 3.25rem;
   min-height: 2.6rem;
   resize: none;
   font: inherit;
@@ -2623,6 +2763,128 @@ html[data-copilot-theme="dark"] .fleet-face {
 .copilot-composer-hint {
   color: var(--ink-faint);
   font-size: 0.68rem;
+}
+
+.copilot-content {
+  min-width: 0;
+  max-height: min(38vh, 23rem);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.copilot-content:empty {
+  display: none;
+}
+.copilot-content-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.copilot-content-menu,
+.copilot-content-selection {
+  padding: 0.6rem;
+  border: 1px solid var(--hair);
+  border-radius: 0.65rem;
+  background: var(--raised);
+}
+.copilot-content-selection p {
+  margin-block: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.copilot-content-selection select {
+  max-width: 100%;
+  width: 100%;
+}
+.copilot-content-selection textarea:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.copilot-sharing-status {
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+.copilot-attachments {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.copilot-attachments li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--hair);
+  border-radius: 0.5rem;
+  background: var(--raised);
+  min-width: 0;
+}
+.copilot-attachments img,
+.copilot-attachments pre {
+  width: 7rem;
+  height: 4.5rem;
+  object-fit: contain;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.7rem;
+}
+.copilot-attachment-label {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  flex: 1;
+}
+.copilot-attachment-label strong {
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.copilot-attachment-label span,
+.copilot-content > .hint {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+.copilot-content-error {
+  color: var(--ink);
+  border-left: 3px solid var(--focus);
+  padding-left: 0.5rem;
+}
+.desktop-widget .copilot-content {
+  max-height: 28vh;
+}
+.desktop-widget .copilot-composer .copilot-content-selection label {
+  display: block;
+}
+.desktop-widget .copilot-content-menu button {
+  flex: 1 1 40%;
+}
+.desktop-widget .copilot-composer .copilot-content button,
+.desktop-widget .copilot-composer .row button,
+.desktop-widget .copilot-composer .copilot-composer-input textarea,
+.desktop-widget .copilot-composer .copilot-content textarea,
+.desktop-widget .copilot-content-selection select {
+  font-size: max(0.9rem, 11px);
+  min-height: 26px;
+}
+.desktop-widget .copilot-composer .copilot-content button {
+  min-width: 26px;
+}
+.desktop-widget .copilot-content p,
+.desktop-widget .copilot-content label,
+.desktop-widget .copilot-attachment-label strong,
+.desktop-widget .copilot-attachment-label span,
+.desktop-widget .copilot-attachments pre {
+  font-size: max(0.8rem, 10px);
+}
+.desktop-widget .copilot-message p {
+  font-size: max(1rem, 11px);
+}
+.desktop-widget .copilot-attachments img,
+.desktop-widget .copilot-attachments pre {
+  width: 5rem;
+  height: 3.5rem;
 }
 
 .provider-actions {
@@ -3018,7 +3280,6 @@ html[data-copilot-theme="dark"] .copilot-agent-icon-default {
 }
 
 .desktop-widget .copilot-conversation-title p,
-.desktop-widget .copilot-composer label,
 .desktop-widget .copilot-composer-hint {
   display: none;
 }
@@ -3102,8 +3363,75 @@ html[data-copilot-theme="dark"] .copilot-agent-icon-default {
     white-space: normal;
   }
 
-  .desktop-widget .copilot-conversation-title p,
-  .desktop-widget .copilot-composer label {
+  .desktop-widget .copilot-conversation-title p {
     display: none;
   }
+}
+
+/* Approval overlay — flipcard widget theme */
+.approval-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+.approval-card {
+  width: min(420px, calc(100vw - 2rem));
+  border-radius: 20px;
+  border: 1px solid var(--hair);
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      color-mix(in srgb, var(--brand-cyan) 15%, transparent),
+      transparent 70%
+    ),
+    var(--raised);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  overflow: clip;
+}
+
+.approval-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--focus) 8%, var(--raised));
+}
+
+.approval-card-header h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.approval-card-body {
+  padding: 0.9rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.approval-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--focus) 4%, var(--ground));
+  justify-content: flex-end;
+}
+
+.approval-card-actions .always-allow {
+  background: color-mix(in srgb, var(--brand-cyan) 20%, var(--raised));
+  border: 1px solid color-mix(in srgb, var(--brand-cyan) 40%, var(--hair));
+}
+
+.approval-card-actions .cancel-btn {
+  color: var(--ink-faint);
 }

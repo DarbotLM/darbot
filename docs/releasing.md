@@ -5,6 +5,93 @@ step involves a terminal, a tag pushed by hand, or an image built on somebody's 
 
 ## Cutting one
 
+**Windows desktop packaging:** from a trusted release checkout, run
+`.\scripts\toolbox.ps1 Package -Offline` to build the optimized x64 NSIS installer in
+a fresh target directory without running regression suites. The script prints the
+installer path, version, size and SHA-256. `-Offline` applies to Cargo; Bun and the
+bundler may need their caches populated. `Build` also runs the desktop regression
+suites; neither mode installs, signs, tags or publishes the package.
+
+On a new Windows x64 node, use the toolbox and installer from the *same trusted
+release*. Run `.\toolbox.ps1 Doctor`, then `.\toolbox.ps1 Prerequisites -For Runtime`.
+Exit Darbot before using `.\toolbox.ps1 Install -InstallerPath <local-installer> -ExpectedVersion <version> -ExpectedSha256 <trusted-installer-digest> -ExpectedExeSha256 <trusted-installed-executable-digest>`.
+Use `.\toolbox.ps1 Launch` from a non-elevated shell. Presence in Doctor is not proof
+of provider authentication; use the node user's existing supported sign-in or official
+consent flow, never copied tokens.
+
+### EXE and MSIX production packages
+
+Run the existing PowerShell toolbox from a short local checkout path to stay
+within Windows linker path limits:
+
+```powershell
+.\scripts\toolbox.ps1 Package -Offline -WithMsix -AllowUnsignedMsix
+```
+
+`Package` builds the optimized NSIS EXE installer without running regression
+suites; `Build` includes them. Both require an absent `desktop\dist` and allocate
+a fresh Cargo target. `-Offline` applies to Cargo, not Bun or bundler downloads.
+
+To package an already built executable without rebuilding:
+
+```powershell
+.\scripts\toolbox.ps1 Msix -ApplicationPath $builtExe `
+  -ExpectedVersion $version -ExpectedExeSha256 $trustedRawExeHash `
+  -AllowUnsignedMsix
+```
+
+MSIX packaging uses Windows SDK MakeAppx with validation enabled and leaves the
+input executable unchanged. It requires WebView2 on the destination machine.
+An unsigned MSIX is an artifact for signing, not a generally install-ready
+package. Production signing requires an existing CurrentUser code-signing
+certificate matching `-MsixPublisher`, supplied with
+`-MsixCertificateThumbprint`; the toolbox never creates certificates or changes
+trust stores. `Install` continues to install the verified NSIS EXE, not MSIX.
+
+Publish distinct hashes for the installer, raw executable and MSIX. Tauri's
+installed NSIS executable may differ from the raw executable only by its standard
+bundle marker; verify the installed hash separately. Never overwrite a previously
+published binary with another build carrying the same version.
+
+The toolbox requires prior `desktop\dist` output to be moved aside before a build;
+it preserves Tauri's normal relative embedded-asset configuration. `BuiltExeSHA256`
+identifies the raw build output, not necessarily the installed payload: the NSIS
+bundle marker can differ. The release owner must independently verify and publish
+both the installer digest and the installed executable digest. A local unsigned
+installer is not a signed or attested release.
+
+### Windows fleet rollout and post-install review
+
+Use the same versioned installer and verified digests on every node. Install as
+the node's existing non-elevated Windows user, then launch in that user's
+interactive desktop session; an SSH session alone is not a visible desktop.
+`Launch` activates a receipt-verified, same-user/session tray-hidden instance
+rather than starting an unrelated replacement.
+
+After installation:
+
+1. Confirm the compact composer renders and the CLI loads the intended personal
+   profile. Do not inherit another application's process-local `COPILOT_HOME`.
+2. Open Settings, expand Fleet, and configure a reachable interface IP and fixed
+   port. Darbot does not create firewall rules or expose local app-control MCP.
+3. Enable the fleet through native consent. Exchange public pairing cards on both
+   desktops and compare their certificate fingerprints using a trusted channel.
+   Matching hostnames or usernames are not authentication.
+4. Approve an existing local repository root, agent and exact available model on
+   each executor. Approve a harmless shared task before trying code-changing jobs.
+5. Exercise two-way task status/results, round-robin selection, offline recovery,
+   restart, cancellation and peer revocation. A reconciliation-required outcome
+   must never automatically repeat a potentially side-effecting prompt.
+6. Inspect each installed UI and startup logs. Confirm screenshot cancellation
+   releases its owned worker, and that an expired native approval cannot permit
+   capture. Keep screenshots and task contents out of public release evidence.
+
+Local app control (`darbot_ui_dispatch` / `darbot_fleet_dispatch`) and the
+authenticated peer A2A listener are separate services. Installing the release
+does not silently approve peers, execution profiles, tasks or credentials.
+The separate repository inventory/SMB `repo_toolbox.ps1` is not this desktop
+installer; its actions are not automatically run during rollout.
+
 1. Check `## Unreleased` in [CHANGELOG.md](../CHANGELOG.md) reads the way you want it to. It is the
    release notes. Nothing is generated from commit subjects, because a commit subject is written for
    the person reading the diff and these notes are for the person deciding whether to upgrade.
@@ -71,6 +158,20 @@ wants the `build` sections overridden away rather than this variable alone.
 A tag can be moved to point at a different image; a digest cannot. The same digest that CI smoke
 tested is the one that runs, and rolling back is the same command with an earlier version.
 
+## Windows desktop signing
+
+Release builds sign the standalone `darbot-desktop.exe` and the NSIS installer with an approved
+Authenticode identity. The PFX is supplied to the Windows packaging job through the
+`WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PASSWORD` GitHub Actions secrets; it is decoded only
+on the runner and is never written to the repository. Both files are timestamped with SHA-256 and
+verified with `signtool` after packaging. The release then downloads the Windows artifact and verifies
+its executable and installer again on a Windows runner before publishing it.
+
+Until an approved identity is provisioned, Windows release builds remain unsigned alpha builds.
+The release notes must state that the executable and installer are unsigned; SHA-256 checksums identify
+the artifacts but do not establish publisher identity. Do not advise users to bypass operating-system
+security controls.
+
 Before deploying, you can check an image is the one this repository built. Every published image
 carries its own attestation:
 
@@ -104,7 +205,9 @@ These checks run again, against the release commit, when the release PR is merge
 publish rather than the proposal, which is why the release PR arriving without its own checks does
 not matter: a pull request opened by a workflow does not trigger them.
 
-**No secrets are required.** Every workflow here uses only the built-in `GITHUB_TOKEN`.
+No secrets are required for the container release jobs; every one of those jobs uses only the built-in
+`GITHUB_TOKEN`. Desktop Windows release jobs additionally require the approved
+`WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PASSWORD` secrets described above.
 
 ## The one thing CI cannot do
 

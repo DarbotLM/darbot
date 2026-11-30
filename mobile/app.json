@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Darbot",
+    "slug": "darbot-mobile",
+    "version": "0.0.29",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "ai.darbotlm.darbot.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "ai.darbotlm.darbot.mobile",
+      "softwareKeyboardLayoutMode": "resize",
+      "edgeToEdgeEnabled": true
+    },
+    "icon": "./assets/darbot-orb.png",
+    "backgroundColor": "#000000"
+  }
+}

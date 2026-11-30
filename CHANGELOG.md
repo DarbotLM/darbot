@@ -2,6 +2,67 @@
 
 ## Unreleased
 
+## 0.0.29
+
+- Recover installed desktop conversations whose ACP replay session no longer
+  exists into stable local drafts, preserving identity, agent and unsent text.
+- Gate production releases on native desktop packaging across macOS, Windows and
+  Linux, and include repeatable Authenticode signing and signature verification
+  for Windows executable and installer artifacts.
+- Gate published releases on the native desktop macOS, Windows and Linux packaging
+  workflow, and recognize expired or unauthorized CLI authentication as requiring sign-in.
+- Keep Windows-first production packaging on the existing PowerShell toolbox and
+  publish checksums separately from publisher identity.
+- **Unsigned alpha-build status:** the Windows executable and NSIS installer remain
+  unsigned until an approved Authenticode identity is provisioned. SHA-256 checksums
+  do not replace publisher signatures; production release publication verifies both
+  downloaded Windows deliverables when signing secrets are available.
+
+## 0.0.28
+
+- Resolve Darbot role icons through the existing canonical identity artwork and
+  retain a visible local glyph if an image cannot load.
+- Add opt-in verified GitHub Actions update discovery, authenticated peer update
+  hints and a dismissible in-app update notice. Notices never install software.
+- Preserve the compact chat, agent-scoped CLI sessions and authenticated fleet
+  delivery introduced in the preceding desktop releases.
+- Add Windows SDK MSIX packaging to the existing PowerShell production toolbox,
+  with explicit unsigned output or an explicitly supplied signing certificate.
+  Unsigned MSIX packages are not generally install-ready.
+
+## 0.0.27
+
+- Add opt-in Windows fleet pairing with pinned mutual TLS, protected persistent
+  state, reconnect, durable task delivery and round-robin scheduling.
+- Add an authenticated A2A 0.3 text-task profile with streaming results,
+  cancellation and explicit reconciliation for unknown execution outcomes.
+- Keep attachment, personality, model and send controls inside a compact composer;
+  launch custom Copilot agents through the CLI's supported agent argument.
+- Isolate Windows captures in bounded, terminable workers. Preserve cancellation
+  through approval, capture and frame commit, including MCP screenshot requests.
+- Identify requesting clients in native consent and preserve exact-turn cleanup.
+- Improve receipt-verified desktop activation and installer/executable digest checks.
+- Repository inventory-toolbox execution, cloud sharing, taskbar update and native
+  notification features are not included in this release.
+
+## 0.0.26
+
+- Add a Windows x64 PowerShell toolbox for production packaging, prerequisite
+  discovery, hash-pinned installation and launching the installed desktop.
+- Include the local 0.0.24 app-control work: MCP and REST are off by default,
+  listen on loopback only, and require native approval for each connection.
+  Approved clients can navigate Darbot and request a snapshot of its own window;
+  sending, cancelling, and switching chats require separate approval.
+- Include the local 0.0.25 composer work: stage selected PNG files, UTF-8 text,
+  or a preview of an explicitly selected Windows window in a conversation.
+  Sending attachments requires native review. A shared preview stays local;
+  Send freezes one reviewed frame, and Stop discards the capture.
+- Keep plain Markdown agent definitions discoverable without warning about
+  conventional companion documents. Report skill-list problems without
+  displaying raw CLI diagnostics or discarding successfully listed skills.
+- Request only supported Dataverse bot fields so an invalid field does not
+  prevent discovery. Actual HTTP 403 responses still report an access denial.
+
 ## 0.0.23
 
 - Implement the native ACP terminal lifecycle: create, bounded output,

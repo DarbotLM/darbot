@@ -31,9 +31,18 @@ struct PendingConsent {
 #[derive(Default)]
 pub struct ClientConsent {
     pending: Mutex<HashMap<String, PendingConsent>>,
+    observer: Option<std::sync::Arc<dyn crate::copilot::RuntimeObserver>>,
 }
 
 impl ClientConsent {
+    pub(crate) fn with_observer(
+        observer: std::sync::Arc<dyn crate::copilot::RuntimeObserver>,
+    ) -> Self {
+        Self {
+            observer: Some(observer),
+            ..Self::default()
+        }
+    }
     pub fn ask<R: Runtime>(
         &self,
         app: &AppHandle<R>,
@@ -66,6 +75,10 @@ impl ClientConsent {
                     return Err(Problem::plain(
                         "The operation was cancelled before approval.",
                     ));
+                }
+                if let Some(observer) = &self.observer {
+                    observer.permission(request.clone());
+                    return Ok(());
                 }
                 app.emit("copilot:permission-request", request)
                     .map_err(|error| {
@@ -1253,7 +1266,7 @@ fn main() {
             std::thread::sleep(Duration::from_millis(40));
             out.write_all(&[0x98, 0x80, 0x5a]).unwrap(); out.flush().unwrap();
             eprint!("stderr\n");
-            std::thread::sleep(Duration::from_millis(150));
+            std::thread::sleep(Duration::from_secs(3));
             std::process::exit(7);
         },
         Some("inspect") => println!("{:?}|{}|{}", &args[1..],
@@ -1371,7 +1384,10 @@ fn main() {
             let request = fixture.request("output", 1024);
             let began = std::time::Instant::now();
             let handle = start(&manager, &fixture, &request);
-            assert!(began.elapsed() < Duration::from_secs(1));
+            assert!(
+                began.elapsed() < Duration::from_secs(2),
+                "terminal creation waited for the child instead of returning its handle"
+            );
             assert!(manager.output(&handle).unwrap().get("exitStatus").is_none());
             assert_eq!(
                 manager.wait(&handle).unwrap(),
