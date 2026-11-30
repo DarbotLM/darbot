@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "frameworks": [
+    {
+      "id": "kokoro",
+      "kind": "synth",
+      "engine_id": "kokoro_dayour",
+      "params_schema": "frameworks/kokoro.v1.schema.json",
+      "wired": true,
+      "output_sample_rate": 24000,
+      "summary": "DarbotLM Kokoro 0.9.4 KPipeline with a shared KModel on CPU, CUDA, or MPS. Weighted blends are pre-mixed tensors, not torch.mean. Local files are preferred; download only if GEN_AUDIO_ALLOW_HF_DOWNLOAD=1."
+    },
+    {
+      "id": "kokoro_onnx",
+      "kind": "synth",
+      "engine_id": "kokoro_onnx",
+      "params_schema": "frameworks/kokoro_onnx.v1.schema.json",
+      "wired": true,
+      "summary": "DarbotLM kokoro-onnx 0.6.1 supports timed, streaming and duration-export continuous synthesis, explicit ONNX providers, pause controls, and voice blends. Files come from GEN_AUDIO_KOKORO_MODEL and GEN_AUDIO_KOKORO_VOICES."
+    },
+    {
+      "id": "misaki",
+      "kind": "g2p",
+      "engine_id": "misaki",
+      "params_schema": "frameworks/misaki.v1.schema.json",
+      "wired": false,
+      "summary": "DarbotLM Misaki 0.9.4+py314.1 supports English, Japanese, Chinese, Korean, Vietnamese, and eSpeak G2P. transformer is false on Python 3.14. custom_entries are merged into lexicon.golds. This row does not emit a waveform."
+    },
+    {
+      "id": "vibevoice",
+      "kind": "synth",
+      "engine_id": "vibevoice",
+      "params_schema": "frameworks/vibevoice.v1.schema.json",
+      "wired": true,
+      "output_sample_rate": 24000,
+      "summary": "VibeVoice long-form TTS. 1.5B runs in-process on CPU; 7B runs in an isolated FP16 GPU + BF16 host-RAM hybrid worker with raw GENAID voice WAV references.",
+      "models": [
+        {
+          "id": "1.5B",
+          "local_env": "GEN_AUDIO_VIBEVOICE_MODEL",
+          "upstream": "microsoft/VibeVoice-1.5B",
+          "revision": null,
+          "max_position_embeddings": 65536,
+          "device_policy": "cpu",
+          "cfg_scale": 1.3,
+          "diffusion_steps": 20,
+          "max_speakers": 4,
+          "output_sample_rate": 24000
+        },
+        {
+          "id": "7B",
+          "local_env": "GEN_AUDIO_VIBEVOICE_7B_MODEL",
+          "upstream": "vibevoice/VibeVoice-7B",
+          "revision": null,
+          "max_position_embeddings": 32768,
+          "device_policy": "hybrid",
+          "cfg_scale": 1.3,
+          "diffusion_steps": 20,
+          "max_speakers": 4,
+          "output_sample_rate": 24000
+        }
+      ]
+    },
+    {
+      "id": "livevoice",
+      "kind": "synth",
+      "engine_id": null,
+      "params_schema": "frameworks/livevoice.v1.schema.json",
+      "wired": false,
+      "output_sample_rate": 24000,
+      "summary": "VibeVoice-Realtime presets. Not runnable until weights exist and model_revision is pinned. Load with torch.load weights_only=true. experimental is every file prefix except built-in en and in."
+    },
+    {
+      "id": "personaplex",
+      "kind": "speech_to_speech",
+      "engine_id": "personaplex",
+      "params_schema": "frameworks/personaplex.v1.schema.json",
+      "wired": true,
+      "summary": "Local nvidia/personaplex-7b-v1 speech-to-speech through an isolated BF16 hybrid Moshi worker and DLM Speech. Uses mono 24 kHz PCM16 input and raw voice WAV references; bundled .pt prompt pickles are never loaded."
+    }
+  ]
+}

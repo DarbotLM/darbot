@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "ok": true,
+  "synthesizedSpeech": true,
+  "engine": "vibevoice",
+  "output": "G:\\Darbot\\gen-audio\\outputs\\generated\\cluster-benchmarks\\20261124\\intrinsics-20261124-3m-v3\\segment-01.wav",
+  "manifest": "G:\\Darbot\\gen-audio\\outputs\\generated\\cluster-benchmarks\\20261124\\intrinsics-20261124-3m-v3\\segment-01.synth.json",
+  "sample_rate": 24000,
+  "samples": 358400,
+  "duration_s": 14.933333333333334,
+  "task": "script_tts",
+  "transcript_verified": false,
+  "output_semantics": "generated_script_speech",
+  "clipped_samples": 0,
+  "peak": 0.609375,
+  "rms": 0.05043550915717761,
+  "provenance": {
+    "runtime_revision": "952326ddb264062466a888cf32a5b2f4e803e16e",
+    "runtime_repository": "https://github.com/vibevoice-community/VibeVoice",
+    "runtime_requirements": "runtimes/requirements-vibevoice-hybrid.txt",
+    "model_dir": "G:\\models\\VibeVoice-7B",
+    "weights": [
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00001-of-00010.safetensors",
+        "bytes": 1886424044,
+        "tensor_count": 24
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00002-of-00010.safetensors",
+        "bytes": 1864468520,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00003-of-00010.safetensors",
+        "bytes": 1864468520,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00004-of-00010.safetensors",
+        "bytes": 1864468544,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00005-of-00010.safetensors",
+        "bytes": 1864468568,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00006-of-00010.safetensors",
+        "bytes": 1864468568,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00007-of-00010.safetensors",
+        "bytes": 1864468568,
+        "tensor_count": 48
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00008-of-00010.safetensors",
+        "bytes": 1972552744,
+        "tensor_count": 344
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00009-of-00010.safetensors",
+        "bytes": 1959739938,
+        "tensor_count": 537
+      },
+      {
+        "path": "G:\\models\\VibeVoice-7B\\model-00010-of-00010.safetensors",
+        "bytes": 1681341960,
+        "tensor_count": 12
+      }
+    ],
+    "execution": {
+      "schema_version": "1.0",
+      "mode": "cpu",
+      "backend": "cpu",
+      "device": "cpu",
+      "device_index": 0,
+      "torch_device": "cpu",
+      "precision": "bfloat16",
+      "requested": {
+        "backend": "cpu",
+        "device": "cpu",
+        "device_index": 0,
+        "precision": "bfloat16",
+        "attention": "math",
+        "offload": "none",
+        "gpu_memory_gib": 4.5,
+        "cpu_memory_gib": 56.0
+      },
+      "attention": "math",
+      "offload": "none"
+    },
+    "offline": true,
+    "timing": {
+      "generation_seconds": 974.4345031999983,
+      "includes_model_load": false,
+      "real_time_factor": 65.25231048214275
+    },
+    "seed": 20261125,
+    "input_text_sha256": "e3de8aa26288a171e4a3b3f93c9632370f74e7bb90ed02752adbd0eae1b69a82",
+    "voice_references": [
+      "G:\\Darbot\\gen-audio\\voice-library\\samples\\en\\en-Carter_man.wav"
+    ],
+    "tokenizer": "G:\\models\\VibeVoice-7B\\tokenizer",
+    "input_tokens": 294,
+    "generated_tokens": 112,
+    "effective_max_new_tokens": 112,
+    "limit_reached": true,
+    "cfg_scale": 1.2,
+    "ddpm_inference_steps": 5,
+    "generation_seconds": 974.4011548999988,
+    "device_map": {
+      "root": "cpu"
+    },
+    "load_memory": {
+      "allocated_bytes": 0,
+      "reserved_bytes": 0
+    },
+    "placement_strategy": "cpu_compute",
+    "cpu_threads": 16
+  },
+  "sha256": "b8474fdef2dd7357d1ebb233995736789ba045488dba045ab338774d97cbbc53"
+}

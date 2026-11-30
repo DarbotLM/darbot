@@ -1,0 +1,52 @@
+numpy>=1.26
+soundfile>=0.12
+scipy>=1.11
+matplotlib>=3.8
+
+[asr]
+faster-whisper>=1.1
+av<17,>=12
+
+[dev]
+pytest>=8
+
+[kokoro]
+kokoro @ https://github.com/DarbotLM/kokoro/releases/download/py314-2026.11.22/kokoro-0.9.4-py3-none-any.whl
+kokoro-onnx @ https://github.com/DarbotLM/kokoro-onnx/releases/download/py314-2026.11.22/kokoro_onnx-0.6.1-py3-none-any.whl
+misaki[en,ko,vi,zh] @ https://github.com/DarbotLM/misaki/releases/download/py314-2026.11.22/misaki-0.9.4%2Bpy314.1-py3-none-any.whl
+fugashi<2,>=1.5.2
+jaconv<1,>=0.5.0
+pyopenjtalk-plus<1,>=0.4.1.post9
+
+[kokoro-gpu]
+kokoro-onnx @ https://github.com/DarbotLM/kokoro-onnx/releases/download/py314-2026.11.22/kokoro_onnx-0.6.1-py3-none-any.whl
+
+[kokoro-gpu:(platform_machine == "x86_64" or platform_machine == "AMD64") and sys_platform != "darwin"]
+onnxruntime-gpu[cuda,cudnn]<2,>=1.30.0
+
+[kokoro-onnx]
+kokoro-onnx @ https://github.com/DarbotLM/kokoro-onnx/releases/download/py314-2026.11.22/kokoro_onnx-0.6.1-py3-none-any.whl
+misaki[en,ko,vi,zh] @ https://github.com/DarbotLM/misaki/releases/download/py314-2026.11.22/misaki-0.9.4%2Bpy314.1-py3-none-any.whl
+fugashi<2,>=1.5.2
+jaconv<1,>=0.5.0
+pyopenjtalk-plus<1,>=0.4.1.post9
+
+[kokoro-torch]
+kokoro @ https://github.com/DarbotLM/kokoro/releases/download/py314-2026.11.22/kokoro-0.9.4-py3-none-any.whl
+misaki[en,zh] @ https://github.com/DarbotLM/misaki/releases/download/py314-2026.11.22/misaki-0.9.4%2Bpy314.1-py3-none-any.whl
+fugashi<2,>=1.5.2
+jaconv<1,>=0.5.0
+pyopenjtalk-plus<1,>=0.4.1.post9
+
+[misaki]
+misaki[en,ko,vi,zh] @ https://github.com/DarbotLM/misaki/releases/download/py314-2026.11.22/misaki-0.9.4%2Bpy314.1-py3-none-any.whl
+fugashi<2,>=1.5.2
+jaconv<1,>=0.5.0
+pyopenjtalk-plus<1,>=0.4.1.post9
+
+[vibevoice]
+torch==2.14.1
+transformers<6,>=5.17.0
+accelerate==1.15.0
+diffusers==0.39.0
+librosa>=1.0.0

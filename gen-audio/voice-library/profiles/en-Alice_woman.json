@@ -1,0 +1,44 @@
+{
+  "id": "en-Alice_woman",
+  "version": "1.0.0",
+  "name": "Alice",
+  "display_name": "Alice",
+  "language": "en",
+  "locale": "en-US",
+  "gender": "female",
+  "age_group": "adult",
+  "style": "professional",
+  "description": "Clear, professional female voice with excellent articulation",
+  "use_cases": [
+    "narration",
+    "presentations",
+    "tutorials",
+    "podcasts"
+  ],
+  "tags": [
+    "clear",
+    "professional",
+    "articulate",
+    "neutral"
+  ],
+  "sample_file": "samples/en/en-Alice_woman.wav",
+  "analysis": {
+    "duration_seconds": 9.27,
+    "sample_rate": 16000,
+    "rms_level": 0.1591,
+    "peak_level": 1.0,
+    "zero_crossing_rate": 2929.7,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 296684
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.610670",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

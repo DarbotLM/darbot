@@ -1,0 +1,12 @@
+[console_scripts]
+gen-audio-agent-yankers = gen_audio.cli.agent_yankers:main
+gen-audio-compare = gen_audio.cli.compare:main
+gen-audio-cube = gen_audio.cli.cube:main
+gen-audio-generate = gen_audio.cli.generate:main
+gen-audio-improve = gen_audio.cli.improve:main
+gen-audio-release-gate = gen_audio.cli.release_gate:main
+gen-audio-spectrogram = gen_audio.cli.spectrogram:main
+gen-audio-spectrogram-strip = gen_audio.cli.spectrogram_strip:main
+gen-audio-synth = gen_audio.cli.synth:main
+gen-audio-transcribe-vibevoice = gen_audio.cli.transcribe_vibevoice:main
+gen-audio-voices = gen_audio.cli.voices:main

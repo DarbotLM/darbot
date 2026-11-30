@@ -1,0 +1,44 @@
+{
+  "id": "zh-Bowen_man",
+  "version": "1.0.0",
+  "name": "Bowen",
+  "display_name": "\u535a\u6587 (Bowen)",
+  "language": "zh",
+  "locale": "zh-CN",
+  "gender": "male",
+  "age_group": "adult",
+  "style": "natural",
+  "description": "Natural Chinese male voice for Mandarin content",
+  "use_cases": [
+    "chinese-content",
+    "localization",
+    "education",
+    "news"
+  ],
+  "tags": [
+    "natural",
+    "mandarin",
+    "clear",
+    "professional"
+  ],
+  "sample_file": "samples/zh/zh-Bowen_man.wav",
+  "analysis": {
+    "duration_seconds": 29.47,
+    "sample_rate": 24000,
+    "rms_level": 0.0556,
+    "peak_level": 0.4941,
+    "zero_crossing_rate": 2201.7,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 1419940
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.684584",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

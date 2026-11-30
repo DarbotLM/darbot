@@ -1,0 +1,44 @@
+{
+  "id": "zh-Xinran_woman",
+  "version": "1.0.0",
+  "name": "Xinran",
+  "display_name": "\u6b23\u7136 (Xinran)",
+  "language": "zh",
+  "locale": "zh-CN",
+  "gender": "female",
+  "age_group": "adult",
+  "style": "clear",
+  "description": "Clear Chinese female voice for Mandarin content",
+  "use_cases": [
+    "chinese-content",
+    "education",
+    "announcements",
+    "tutorials"
+  ],
+  "tags": [
+    "clear",
+    "mandarin",
+    "professional",
+    "warm"
+  ],
+  "sample_file": "samples/zh/zh-Xinran_woman.wav",
+  "analysis": {
+    "duration_seconds": 27.87,
+    "sample_rate": 24000,
+    "rms_level": 0.0631,
+    "peak_level": 0.4258,
+    "zero_crossing_rate": 2203.1,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 1337644
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.693862",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

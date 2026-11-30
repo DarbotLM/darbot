@@ -1,0 +1,44 @@
+{
+  "id": "en-Carter_man",
+  "version": "1.0.0",
+  "name": "Carter",
+  "display_name": "Carter",
+  "language": "en",
+  "locale": "en-US",
+  "gender": "male",
+  "age_group": "adult",
+  "style": "confident",
+  "description": "Deep, confident male voice ideal for authoritative content",
+  "use_cases": [
+    "documentaries",
+    "announcements",
+    "training",
+    "audiobooks"
+  ],
+  "tags": [
+    "deep",
+    "confident",
+    "authoritative",
+    "warm"
+  ],
+  "sample_file": "samples/en/en-Carter_man.wav",
+  "analysis": {
+    "duration_seconds": 27.73,
+    "sample_rate": 24000,
+    "rms_level": 0.056,
+    "peak_level": 0.5937,
+    "zero_crossing_rate": 2069.8,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 1331244
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.630249",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

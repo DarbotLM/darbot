@@ -1,0 +1,18 @@
+# Isolated CPython 3.12 runtime. Keep this out of the Python 3.14 app env.
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+numpy==2.1.3
+transformers==4.51.3
+accelerate==1.6.0
+safetensors==0.5.3
+datasets==3.5.0
+gradio==5.50.0
+peft==0.15.2
+diffusers==0.32.2
+librosa==0.11.0
+numba==0.61.2
+scipy==1.15.2
+soundfile==0.13.1
+psutil==7.2.2
+aiohttp>=3.11,<4
+vibevoice @ git+https://github.com/vibevoice-community/VibeVoice.git@952326ddb264062466a888cf32a5b2f4e803e16e

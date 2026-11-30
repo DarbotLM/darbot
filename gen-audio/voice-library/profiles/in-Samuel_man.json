@@ -1,0 +1,44 @@
+{
+  "id": "in-Samuel_man",
+  "version": "1.0.0",
+  "name": "Samuel",
+  "display_name": "Samuel",
+  "language": "en",
+  "locale": "en-IN",
+  "gender": "male",
+  "age_group": "adult",
+  "style": "professional",
+  "description": "Professional male voice with Indian English accent",
+  "use_cases": [
+    "technical content",
+    "business",
+    "tutorials",
+    "localization"
+  ],
+  "tags": [
+    "professional",
+    "indian-english",
+    "clear",
+    "technical"
+  ],
+  "sample_file": "samples/in/in-Samuel_man.wav",
+  "analysis": {
+    "duration_seconds": 26.53,
+    "sample_rate": 24000,
+    "rms_level": 0.0623,
+    "peak_level": 0.5039,
+    "zero_crossing_rate": 2117.8,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 1273644
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.705265",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

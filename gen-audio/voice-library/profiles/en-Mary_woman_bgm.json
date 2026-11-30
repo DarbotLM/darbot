@@ -1,0 +1,49 @@
+{
+  "id": "en-Mary_woman_bgm",
+  "version": "1.0.0",
+  "name": "Mary",
+  "display_name": "Mary",
+  "language": "en",
+  "locale": "en-US",
+  "gender": "female",
+  "age_group": "adult",
+  "style": "expressive",
+  "description": "Female voice with background music support for creative content",
+  "use_cases": [
+    "advertisements",
+    "promos",
+    "creative content",
+    "jingles"
+  ],
+  "tags": [
+    "expressive",
+    "musical",
+    "creative",
+    "dynamic"
+  ],
+  "features": [
+    "background_music_compatible"
+  ],
+  "sample_file": "samples/en/en-Mary_woman_bgm.wav",
+  "analysis": {
+    "duration_seconds": 26.93,
+    "sample_rate": 24000,
+    "rms_level": 0.1336,
+    "peak_level": 0.9,
+    "zero_crossing_rate": 1979.5,
+    "estimated_pitch_range": "low",
+    "file_size_bytes": 1292878
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": [
+      "background_music_compatible"
+    ]
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.651393",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

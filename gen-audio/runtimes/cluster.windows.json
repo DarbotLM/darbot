@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "coordinator": "anton",
+  "transport": "ssh",
+  "nodes": [
+    {
+      "id": "dayour",
+      "ssh": "darbot@dayour",
+      "root": "D:\\darbot\\gen-audio",
+      "output_root": "D:\\darbot\\gen-audio\\outputs",
+      "voice_root": "D:\\darbot\\gen-audio\\voice-library",
+      "model_dirs": {
+        "vibevoice": "D:\\models\\VibeVoice-7B",
+        "personaplex": "D:\\models\\PersonaPlex-7B"
+      },
+      "weight": 1.0
+    },
+    {
+      "id": "darbotlm",
+      "ssh": "darbot@darbotlm",
+      "root": "G:\\darbot\\gen-audio",
+      "output_root": "G:\\darbot\\gen-audio\\outputs",
+      "voice_root": "G:\\darbot\\gen-audio\\voice-library",
+      "model_dirs": {
+        "vibevoice": "G:\\models\\VibeVoice-7B",
+        "personaplex": "G:\\models\\PersonaPlex-7B"
+      },
+      "weight": 1.5
+    },
+    {
+      "id": "darbot",
+      "ssh": "darbot@darbot",
+      "root": "D:\\darbot\\gen-audio",
+      "output_root": "D:\\darbot\\gen-audio\\outputs",
+      "voice_root": "D:\\darbot\\gen-audio\\voice-library",
+      "model_dirs": {
+        "vibevoice": "D:\\models\\VibeVoice-7B",
+        "personaplex": "D:\\models\\PersonaPlex-7B"
+      },
+      "weight": 0.8,
+      "engine_weights": {
+        "vibevoice": 1.8,
+        "personaplex": 0.8
+      }
+    },
+    {
+      "id": "darbotlabs",
+      "ssh": "darbot@darbotlabs",
+      "root": "G:\\darbot\\gen-audio",
+      "output_root": "G:\\darbot\\gen-audio\\outputs",
+      "voice_root": "G:\\darbot\\gen-audio\\voice-library",
+      "model_dirs": {
+        "vibevoice": "G:\\models\\VibeVoice-7B",
+        "personaplex": "G:\\models\\PersonaPlex-7B"
+      },
+      "weight": 0.4
+    }
+  ]
+}

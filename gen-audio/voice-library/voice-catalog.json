@@ -1,0 +1,419 @@
+{
+  "$schema": "./voice-profile-schema.json",
+  "version": "1.0.0",
+  "generated": "2026-02-01T21:15:34.708102",
+  "library_name": "GenAID Voice Library",
+  "total_voices": 9,
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "voices": [
+    {
+      "id": "en-Alice_woman",
+      "version": "1.0.0",
+      "name": "Alice",
+      "display_name": "Alice",
+      "language": "en",
+      "locale": "en-US",
+      "gender": "female",
+      "age_group": "adult",
+      "style": "professional",
+      "description": "Clear, professional female voice with excellent articulation",
+      "use_cases": [
+        "narration",
+        "presentations",
+        "tutorials",
+        "podcasts"
+      ],
+      "tags": [
+        "clear",
+        "professional",
+        "articulate",
+        "neutral"
+      ],
+      "sample_file": "samples/en/en-Alice_woman.wav",
+      "analysis": {
+        "duration_seconds": 9.27,
+        "sample_rate": 16000,
+        "rms_level": 0.1591,
+        "peak_level": 1.0,
+        "zero_crossing_rate": 2929.7,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 296684
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.610670",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "en-Carter_man",
+      "version": "1.0.0",
+      "name": "Carter",
+      "display_name": "Carter",
+      "language": "en",
+      "locale": "en-US",
+      "gender": "male",
+      "age_group": "adult",
+      "style": "confident",
+      "description": "Deep, confident male voice ideal for authoritative content",
+      "use_cases": [
+        "documentaries",
+        "announcements",
+        "training",
+        "audiobooks"
+      ],
+      "tags": [
+        "deep",
+        "confident",
+        "authoritative",
+        "warm"
+      ],
+      "sample_file": "samples/en/en-Carter_man.wav",
+      "analysis": {
+        "duration_seconds": 27.73,
+        "sample_rate": 24000,
+        "rms_level": 0.056,
+        "peak_level": 0.5937,
+        "zero_crossing_rate": 2069.8,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1331244
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.630249",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "en-Frank_man",
+      "version": "1.0.0",
+      "name": "Frank",
+      "display_name": "Frank",
+      "language": "en",
+      "locale": "en-US",
+      "gender": "male",
+      "age_group": "adult",
+      "style": "friendly",
+      "description": "Warm, friendly male voice with natural conversational tone",
+      "use_cases": [
+        "podcasts",
+        "conversations",
+        "casual content",
+        "explainers"
+      ],
+      "tags": [
+        "warm",
+        "friendly",
+        "conversational",
+        "approachable"
+      ],
+      "sample_file": "samples/en/en-Frank_man.wav",
+      "analysis": {
+        "duration_seconds": 24.13,
+        "sample_rate": 24000,
+        "rms_level": 0.055,
+        "peak_level": 0.3183,
+        "zero_crossing_rate": 2585.2,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1158444
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.639835",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "en-Mary_woman_bgm",
+      "version": "1.0.0",
+      "name": "Mary",
+      "display_name": "Mary",
+      "language": "en",
+      "locale": "en-US",
+      "gender": "female",
+      "age_group": "adult",
+      "style": "expressive",
+      "description": "Female voice with background music support for creative content",
+      "use_cases": [
+        "advertisements",
+        "promos",
+        "creative content",
+        "jingles"
+      ],
+      "tags": [
+        "expressive",
+        "musical",
+        "creative",
+        "dynamic"
+      ],
+      "features": [
+        "background_music_compatible"
+      ],
+      "sample_file": "samples/en/en-Mary_woman_bgm.wav",
+      "analysis": {
+        "duration_seconds": 26.93,
+        "sample_rate": 24000,
+        "rms_level": 0.1336,
+        "peak_level": 0.9,
+        "zero_crossing_rate": 1979.5,
+        "estimated_pitch_range": "low",
+        "file_size_bytes": 1292878
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": [
+          "background_music_compatible"
+        ]
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.651393",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "en-Maya_woman",
+      "version": "1.0.0",
+      "name": "Maya",
+      "display_name": "Maya",
+      "language": "en",
+      "locale": "en-US",
+      "gender": "female",
+      "age_group": "adult",
+      "style": "smooth",
+      "description": "Smooth, expressive female voice with emotional range",
+      "use_cases": [
+        "storytelling",
+        "audiobooks",
+        "emotional content",
+        "podcasts"
+      ],
+      "tags": [
+        "smooth",
+        "expressive",
+        "emotional",
+        "engaging"
+      ],
+      "sample_file": "samples/en/en-Maya_woman.wav",
+      "analysis": {
+        "duration_seconds": 27.2,
+        "sample_rate": 24000,
+        "rms_level": 0.0619,
+        "peak_level": 0.3984,
+        "zero_crossing_rate": 2352.4,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1305644
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.662552",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "zh-Anchen_man_bgm",
+      "version": "1.0.0",
+      "name": "Anchen",
+      "display_name": "\u5b89\u6668 (Anchen)",
+      "language": "zh",
+      "locale": "zh-CN",
+      "gender": "male",
+      "age_group": "adult",
+      "style": "expressive",
+      "description": "Chinese male voice with background music support",
+      "use_cases": [
+        "advertisements",
+        "promos",
+        "creative-chinese",
+        "media"
+      ],
+      "tags": [
+        "expressive",
+        "mandarin",
+        "musical",
+        "dynamic"
+      ],
+      "features": [
+        "background_music_compatible"
+      ],
+      "sample_file": "samples/zh/zh-Anchen_man_bgm.wav",
+      "analysis": {
+        "duration_seconds": 24.53,
+        "sample_rate": 24000,
+        "rms_level": 0.0486,
+        "peak_level": 0.457,
+        "zero_crossing_rate": 1499.5,
+        "estimated_pitch_range": "low",
+        "file_size_bytes": 1177644
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": [
+          "background_music_compatible"
+        ]
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.672854",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "zh-Bowen_man",
+      "version": "1.0.0",
+      "name": "Bowen",
+      "display_name": "\u535a\u6587 (Bowen)",
+      "language": "zh",
+      "locale": "zh-CN",
+      "gender": "male",
+      "age_group": "adult",
+      "style": "natural",
+      "description": "Natural Chinese male voice for Mandarin content",
+      "use_cases": [
+        "chinese-content",
+        "localization",
+        "education",
+        "news"
+      ],
+      "tags": [
+        "natural",
+        "mandarin",
+        "clear",
+        "professional"
+      ],
+      "sample_file": "samples/zh/zh-Bowen_man.wav",
+      "analysis": {
+        "duration_seconds": 29.47,
+        "sample_rate": 24000,
+        "rms_level": 0.0556,
+        "peak_level": 0.4941,
+        "zero_crossing_rate": 2201.7,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1419940
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.684584",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "zh-Xinran_woman",
+      "version": "1.0.0",
+      "name": "Xinran",
+      "display_name": "\u6b23\u7136 (Xinran)",
+      "language": "zh",
+      "locale": "zh-CN",
+      "gender": "female",
+      "age_group": "adult",
+      "style": "clear",
+      "description": "Clear Chinese female voice for Mandarin content",
+      "use_cases": [
+        "chinese-content",
+        "education",
+        "announcements",
+        "tutorials"
+      ],
+      "tags": [
+        "clear",
+        "mandarin",
+        "professional",
+        "warm"
+      ],
+      "sample_file": "samples/zh/zh-Xinran_woman.wav",
+      "analysis": {
+        "duration_seconds": 27.87,
+        "sample_rate": 24000,
+        "rms_level": 0.0631,
+        "peak_level": 0.4258,
+        "zero_crossing_rate": 2203.1,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1337644
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.693862",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    },
+    {
+      "id": "in-Samuel_man",
+      "version": "1.0.0",
+      "name": "Samuel",
+      "display_name": "Samuel",
+      "language": "en",
+      "locale": "en-IN",
+      "gender": "male",
+      "age_group": "adult",
+      "style": "professional",
+      "description": "Professional male voice with Indian English accent",
+      "use_cases": [
+        "technical content",
+        "business",
+        "tutorials",
+        "localization"
+      ],
+      "tags": [
+        "professional",
+        "indian-english",
+        "clear",
+        "technical"
+      ],
+      "sample_file": "samples/in/in-Samuel_man.wav",
+      "analysis": {
+        "duration_seconds": 26.53,
+        "sample_rate": 24000,
+        "rms_level": 0.0623,
+        "peak_level": 0.5039,
+        "zero_crossing_rate": 2117.8,
+        "estimated_pitch_range": "medium",
+        "file_size_bytes": 1273644
+      },
+      "compatibility": {
+        "model": "genaid-7b",
+        "min_version": "1.0.0",
+        "features": []
+      },
+      "metadata": {
+        "created": "2026-02-01T21:15:34.705265",
+        "source": "genaid-voice-library",
+        "license": "model-bundled"
+      }
+    }
+  ]
+}

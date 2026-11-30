@@ -1,0 +1,44 @@
+{
+  "id": "en-Frank_man",
+  "version": "1.0.0",
+  "name": "Frank",
+  "display_name": "Frank",
+  "language": "en",
+  "locale": "en-US",
+  "gender": "male",
+  "age_group": "adult",
+  "style": "friendly",
+  "description": "Warm, friendly male voice with natural conversational tone",
+  "use_cases": [
+    "podcasts",
+    "conversations",
+    "casual content",
+    "explainers"
+  ],
+  "tags": [
+    "warm",
+    "friendly",
+    "conversational",
+    "approachable"
+  ],
+  "sample_file": "samples/en/en-Frank_man.wav",
+  "analysis": {
+    "duration_seconds": 24.13,
+    "sample_rate": 24000,
+    "rms_level": 0.055,
+    "peak_level": 0.3183,
+    "zero_crossing_rate": 2585.2,
+    "estimated_pitch_range": "medium",
+    "file_size_bytes": 1158444
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T21:15:34.639835",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}

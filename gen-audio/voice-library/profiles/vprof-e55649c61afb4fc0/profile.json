@@ -1,0 +1,100 @@
+{
+  "acoustic_fingerprint": "67986d2981a4553eea044cc1ba4c534648c21e02c1d65a8522411ddcab780df7",
+  "compatibility": {
+    "personaplex": {
+      "input": "voice_prompt_embedding",
+      "ready": false,
+      "reason": "PersonaPlex prompt embeddings require its native model runtime."
+    },
+    "vibevoice": {
+      "input": "reference_wav",
+      "ready": true
+    }
+  },
+  "consent_confirmed": true,
+  "created_at": "2026-09-18T08:15:15.348567+00:00",
+  "display_name": "Synthetic native queue verification",
+  "identity_inference": false,
+  "language": "en",
+  "mastering": {
+    "active_rms_db_after": -18.017741574980402,
+    "active_rms_db_before": -25.03470561933774,
+    "gain_db": 7.034705619337739,
+    "high_frequency_ratio": 0.0002795539936286829,
+    "peak_db_after": -1.6106348748141226,
+    "peak_db_before": -8.643964354762293,
+    "recoverable_speech": true,
+    "rms_db_after": -18.25874547510391,
+    "rms_db_before": -26.383644080616428,
+    "samples_after": 62240,
+    "samples_before": 80000,
+    "spectral_cleanup_applied": false,
+    "trimmed_samples": 17760
+  },
+  "measurements": {
+    "channels": 1,
+    "clipping_count": 0,
+    "dc_offset": -2.3377325136480195e-05,
+    "dc_offset_per_channel": [
+      -2.3377325136480195e-05
+    ],
+    "duration_seconds": 2.5933333333333333,
+    "high_frequency_energy_ratio": 0.00027954742367619905,
+    "pause_count": 0,
+    "pause_ratio": 0.0,
+    "pauses": [],
+    "peak_dbfs": -1.6106348748141226,
+    "quiet_frame_noise_floor_dbfs": -34.78798832845867,
+    "rms_dbfs": -18.25874547510391,
+    "sample_rate": 24000,
+    "samples_per_channel": 62240,
+    "spectrogram": {
+      "frame_count": 52,
+      "frequency_bins": 1201,
+      "high_frequency_frame_ratio": 0.057692307692307696,
+      "hop_seconds": 0.05,
+      "mean_bandwidth_hz": 536.7437409534501,
+      "mean_centroid_hz": 716.7715937799228,
+      "mean_flatness": 0.009413192401438317,
+      "window_seconds": 0.1
+    },
+    "total_pause_seconds": 0.0
+  },
+  "processing": {
+    "accuracy": "fast",
+    "analysis_preset": {
+      "frame_duration_seconds": 0.1,
+      "hop_duration_seconds": 0.05
+    },
+    "precision": "fast",
+    "quality_gate": {
+      "accuracy": "fast",
+      "clipping_ratio": 0.0,
+      "maximum_clipping_ratio": 0.02,
+      "minimum_duration_seconds": 0.25,
+      "passed": true,
+      "warnings": []
+    }
+  },
+  "profile_id": "vprof-e55649c61afb4fc0",
+  "reference_audio": {
+    "duration_seconds": 2.593,
+    "path": "/mnt/fschia/genai-media/audio/voice-library/profiles/vprof-e55649c61afb4fc0/reference.wav",
+    "sample_rate": 24000,
+    "sha256": "18540cb6bb702e974bc0a157e160015fba6bd84a7f78c0255b4d417fc327ee81"
+  },
+  "schema": "genaid-audio/voice-profile/v1",
+  "source": {
+    "end_seconds": null,
+    "kind": "audio",
+    "path": "/mnt/fschia/genai-media/audio/gaud-cf624c3a09205b9c9eacd2576bdf9a5e.wav",
+    "sha256": "798cb993b084aa19518905f450fe51390019f95569a5c574e14c714612755664",
+    "start_seconds": 0.0
+  },
+  "style": "unclassified",
+  "tags": [
+    "synthetic",
+    "validation"
+  ],
+  "updated_at": "2026-09-18T08:15:15.348575+00:00"
+}

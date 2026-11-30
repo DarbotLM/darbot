@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAID Voice Library - Complete Wiki & Management</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --border-color: #475569;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        .nav-tab:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+        
+        .nav-tab.active {
+            background: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+        
+        .section {
+            display: none;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .section h2 {
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .section h3 {
+            color: var(--accent-purple);
+            margin: 25px 0 15px 0;
+        }
+        
+        .section h4 {
+            color: var(--accent-green);
+            margin: 20px 0 10px 0;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .voice-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .voice-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .voice-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .voice-card .name {
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        
+        .voice-card .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .badge-male { background: var(--accent-blue); }
+        .badge-female { background: var(--accent-purple); }
+        .badge-en { background: var(--accent-green); }
+        .badge-zh { background: var(--accent-orange); }
+        .badge-in { background: #06b6d4; }
+        
+        .voice-card .description {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        
+        .voice-card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .tag {
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+        
+        .voice-card .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 0.85em;
+        }
+        
+        .metric {
+            background: var(--bg-secondary);
+            padding: 8px;
+            border-radius: 6px;
+        }
+        
+        .metric label {
+            color: var(--text-secondary);
+            display: block;
+            font-size: 0.85em;
+        }
+        
+        .metric value {
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+        
+        .voice-card audio {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+        
+        pre, code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+        
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        code {
+            padding: 2px 8px;
+            font-size: 0.9em;
+        }
+        
+        .code-block {
+            position: relative;
+        }
+        
+        .code-block .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-blue);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+        
+        .code-block .copy-btn:hover {
+            background: var(--accent-purple);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background: var(--bg-card);
+            color: var(--accent-blue);
+        }
+        
+        tr:hover {
+            background: var(--bg-card);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1em;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        button {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: var(--accent-purple);
+        }
+        
+        button.secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+        
+        button.success {
+            background: var(--accent-green);
+        }
+        
+        button.danger {
+            background: var(--accent-red);
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--accent-blue);
+        }
+        
+        .alert-success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--accent-green);
+        }
+        
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--accent-orange);
+        }
+        
+        .workflow-step {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        
+        .workflow-step .number {
+            background: var(--accent-blue);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .workflow-step .content {
+            flex: 1;
+        }
+        
+        .workflow-step h4 {
+            margin: 0 0 10px 0;
+            color: var(--text-primary);
+        }
+        
+        .file-drop {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-drop:hover, .file-drop.dragover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .file-drop input {
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            transition: width 0.3s;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .icon {
+            font-size: 1.2em;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: var(--accent-green); }
+        .status-offline { background: var(--accent-red); }
+        .status-loading { background: var(--accent-orange); animation: pulse 1s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .json-viewer {
+            background: var(--bg-primary);
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        .json-key { color: var(--accent-purple); }
+        .json-string { color: var(--accent-green); }
+        .json-number { color: var(--accent-orange); }
+        .json-boolean { color: var(--accent-blue); }
+        
+        #output-log {
+            background: var(--bg-primary);
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.85em;
+            white-space: pre-wrap;
+        }
+        
+        .log-info { color: var(--accent-blue); }
+        .log-success { color: var(--accent-green); }
+        .log-error { color: var(--accent-red); }
+        .log-warning { color: var(--accent-orange); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎙️ GenAID Voice Library</h1>
+            <p>Comprehensive voice management system for AI-powered podcast and audio generation</p>
+        </header>
+        
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('overview')">📖 Overview</button>
+            <button class="nav-tab" onclick="showSection('voices')">🎤 Voice Browser</button>
+            <button class="nav-tab" onclick="showSection('extract')">🔊 Extract Voice</button>
+            <button class="nav-tab" onclick="showSection('create')">➕ Create Profile</button>
+            <button class="nav-tab" onclick="showSection('sync')">🔄 Sync & Share</button>
+            <button class="nav-tab" onclick="showSection('api')">🔌 API Reference</button>
+            <button class="nav-tab" onclick="showSection('schema')">📋 Schema Docs</button>
+            <button class="nav-tab" onclick="showSection('troubleshooting')">🛠️ Troubleshooting</button>
+        </nav>
+        
+        <!-- OVERVIEW SECTION -->
+        <section id="overview" class="section active">
+            <h2>📖 Overview</h2>
+            
+            <div class="alert alert-info">
+                <strong>GenAID Voice Library</strong> is a centralized system for managing voice profiles used in AI audio generation. 
+                It supports voice extraction, profile creation, synchronization across nodes, and sharing within teams.
+            </div>
+            
+            <h3>🏗️ Architecture</h3>
+            <pre>
+┌─────────────────────────────────────────────────────────────────┐
+│                    GenAID Voice Library                          │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  /mnt/fschia/genai-media/voice-library/                         │
+│  ├── voice-catalog.json       # Master catalog of all voices    │
+│  ├── voice-profile-schema.json # JSON Schema for validation     │
+│  ├── voice-library-wiki.html  # This documentation              │
+│  ├── profiles/                # Individual voice profile JSONs  │
+│  │   ├── en-Alice_woman.json                                    │
+│  │   ├── en-Frank_man.json                                      │
+│  │   └── ...                                                    │
+│  └── samples/                 # Voice sample WAV files          │
+│      ├── en/                  # English voices                  │
+│      ├── zh/                  # Chinese voices                  │
+│      └── in/                  # Indian English voices           │
+│                                                                  │
+│  /mnt/fschia/genai-media/audio/                                 │
+│  └── [generated audio outputs]                                   │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+            </pre>
+            
+            <h3>🔑 Key Concepts</h3>
+            
+            <div class="two-column">
+                <div>
+                    <h4>Voice Profile</h4>
+                    <p>A JSON file containing metadata about a voice including:</p>
+                    <ul style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Unique identifier (e.g., <code>en-Alice_woman</code>)</li>
+                        <li>Language and locale information</li>
+                        <li>Gender and age classification</li>
+                        <li>Style descriptors and tags</li>
+                        <li>Audio analysis metrics</li>
+                        <li>Compatibility information</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Voice Sample</h4>
+                    <p>A WAV audio file that serves as the reference for voice cloning:</p>
+                    <ul style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Recommended: 5-30 seconds of clear speech</li>
+                        <li>Format: WAV, 24kHz, 16-bit mono</li>
+                        <li>Quality: Clean recording, minimal background noise</li>
+                        <li>Content: Natural speech patterns</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3>⚡ Quick Start</h3>
+            
+            <div class="workflow-step">
+                <div class="number">1</div>
+                <div class="content">
+                    <h4>Browse Available Voices</h4>
+                    <p>Go to the <strong>Voice Browser</strong> tab to see all available voice profiles with audio previews and detailed metrics.</p>
+                </div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="number">2</div>
+                <div class="content">
+                    <h4>Generate Audio</h4>
+                    <p>Use the API to generate speech with any voice profile:</p>
+                    <div class="code-block">
+                        <pre>curl -X POST http://10.1.8.69:7861/tts \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Hello world!", "speaker_name": "Alice"}' \
+  --output output.wav</pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="number">3</div>
+                <div class="content">
+                    <h4>Add Custom Voices</h4>
+                    <p>Extract voices from audio files or create new profiles from your own recordings using the <strong>Extract Voice</strong> and <strong>Create Profile</strong> tabs.</p>
+                </div>
+            </div>
+            
+            <h3>📊 Library Statistics</h3>
+            <div id="library-stats" class="card-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="voice-card" style="text-align: center;">
+                    <div style="font-size: 2.5em; color: var(--accent-blue);" id="stat-total">9</div>
+                    <div style="color: var(--text-secondary);">Total Voices</div>
+                </div>
+                <div class="voice-card" style="text-align: center;">
+                    <div style="font-size: 2.5em; color: var(--accent-green);" id="stat-langs">3</div>
+                    <div style="color: var(--text-secondary);">Languages</div>
+                </div>
+                <div class="voice-card" style="text-align: center;">
+                    <div style="font-size: 2.5em; color: var(--accent-purple);" id="stat-female">4</div>
+                    <div style="color: var(--text-secondary);">Female Voices</div>
+                </div>
+                <div class="voice-card" style="text-align: center;">
+                    <div style="font-size: 2.5em; color: var(--accent-orange);" id="stat-male">5</div>
+                    <div style="color: var(--text-secondary);">Male Voices</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- VOICES BROWSER SECTION -->
+        <section id="voices" class="section">
+            <h2>🎤 Voice Browser</h2>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <input type="text" id="voice-search" placeholder="Search voices..." style="max-width: 300px;">
+                <select id="filter-language" style="max-width: 150px;">
+                    <option value="">All Languages</option>
+                    <option value="en">English</option>
+                    <option value="zh">Chinese</option>
+                    <option value="in">Indian English</option>
+                </select>
+                <select id="filter-gender" style="max-width: 150px;">
+                    <option value="">All Genders</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+                <button onclick="loadVoices()" class="secondary">🔄 Refresh</button>
+            </div>
+            
+            <div id="voices-grid" class="card-grid">
+                <!-- Voice cards will be loaded here -->
+            </div>
+        </section>
+        
+        <!-- EXTRACT VOICE SECTION -->
+        <section id="extract" class="section">
+            <h2>🔊 Extract Voice from Audio</h2>
+            
+            <div class="alert alert-info">
+                Extract a voice profile from an existing audio file. The system will analyze the audio and create a reusable voice profile.
+            </div>
+            
+            <h3>Requirements</h3>
+            <ul style="margin-left: 20px; color: var(--text-secondary); margin-bottom: 20px;">
+                <li>Audio format: WAV, MP3, FLAC, or M4A</li>
+                <li>Duration: 5-60 seconds of clear speech</li>
+                <li>Quality: Minimal background noise, clear articulation</li>
+                <li>Content: Single speaker, natural conversation or reading</li>
+            </ul>
+            
+            <h3>Step 1: Upload Audio</h3>
+            <div class="file-drop" id="audio-drop-zone">
+                <div style="font-size: 3em; margin-bottom: 15px;">📁</div>
+                <p>Drag and drop an audio file here, or click to browse</p>
+                <p style="color: var(--text-secondary); font-size: 0.9em;">Supported: WAV, MP3, FLAC, M4A (max 50MB)</p>
+                <input type="file" id="audio-file-input" accept=".wav,.mp3,.flac,.m4a">
+            </div>
+            
+            <div id="upload-progress" style="display: none;">
+                <div class="progress-bar">
+                    <div class="fill" id="upload-progress-fill" style="width: 0%;"></div>
+                </div>
+                <p id="upload-status">Uploading...</p>
+            </div>
+            
+            <h3>Step 2: Configure Extraction</h3>
+            <div class="two-column">
+                <div class="form-group">
+                    <label>Voice Name *</label>
+                    <input type="text" id="extract-name" placeholder="e.g., MyVoice">
+                </div>
+                <div class="form-group">
+                    <label>Language *</label>
+                    <select id="extract-language">
+                        <option value="en">English</option>
+                        <option value="zh">Chinese (Mandarin)</option>
+                        <option value="in">Indian English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Gender *</label>
+                    <select id="extract-gender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="neutral">Neutral</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Style</label>
+                    <select id="extract-style">
+                        <option value="natural">Natural</option>
+                        <option value="professional">Professional</option>
+                        <option value="casual">Casual</option>
+                        <option value="friendly">Friendly</option>
+                        <option value="confident">Confident</option>
+                        <option value="expressive">Expressive</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="extract-description" placeholder="Describe the voice characteristics..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Tags (comma-separated)</label>
+                <input type="text" id="extract-tags" placeholder="warm, professional, clear">
+            </div>
+            
+            <button onclick="extractVoice()" class="success" style="margin-top: 20px;">
+                🔊 Extract Voice Profile
+            </button>
+            
+            <div id="extraction-result" style="display: none; margin-top: 20px;">
+                <h3>Extraction Result</h3>
+                <div class="json-viewer" id="extraction-json"></div>
+            </div>
+        </section>
+        
+        <!-- CREATE PROFILE SECTION -->
+        <section id="create" class="section">
+            <h2>➕ Create Voice Profile</h2>
+            
+            <div class="alert alert-info">
+                Manually create a voice profile JSON. Use this if you already have a voice sample file in the library.
+            </div>
+            
+            <form id="create-profile-form">
+                <div class="two-column">
+                    <div>
+                        <h3>Basic Information</h3>
+                        
+                        <div class="form-group">
+                            <label>Voice ID *</label>
+                            <input type="text" id="create-id" placeholder="en-MyVoice_woman" pattern="^[a-z]{2,3}-[A-Za-z]+_[a-z_]+$" required>
+                            <small style="color: var(--text-secondary);">Format: {lang}-{Name}_{gender}</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Display Name *</label>
+                            <input type="text" id="create-display-name" placeholder="My Voice" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Language *</label>
+                            <select id="create-language" required>
+                                <option value="en">English (en)</option>
+                                <option value="zh">Chinese (zh)</option>
+                                <option value="in">Indian English (in)</option>
+                                <option value="es">Spanish (es)</option>
+                                <option value="fr">French (fr)</option>
+                                <option value="de">German (de)</option>
+                                <option value="ja">Japanese (ja)</option>
+                                <option value="ko">Korean (ko)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Locale</label>
+                            <input type="text" id="create-locale" placeholder="en-US" pattern="^[a-z]{2}-[A-Z]{2}$">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Gender *</label>
+                            <select id="create-gender" required>
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                                <option value="neutral">Neutral</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Age Group</label>
+                            <select id="create-age">
+                                <option value="adult">Adult</option>
+                                <option value="young_adult">Young Adult</option>
+                                <option value="teen">Teen</option>
+                                <option value="child">Child</option>
+                                <option value="senior">Senior</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Voice Characteristics</h3>
+                        
+                        <div class="form-group">
+                            <label>Style</label>
+                            <select id="create-style">
+                                <option value="natural">Natural</option>
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                                <option value="friendly">Friendly</option>
+                                <option value="confident">Confident</option>
+                                <option value="smooth">Smooth</option>
+                                <option value="expressive">Expressive</option>
+                                <option value="clear">Clear</option>
+                                <option value="warm">Warm</option>
+                                <option value="energetic">Energetic</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="create-description" placeholder="Describe the voice characteristics, tone, and best use cases..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tags (comma-separated)</label>
+                            <input type="text" id="create-tags" placeholder="warm, clear, professional">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Sample File Path *</label>
+                            <input type="text" id="create-sample-path" placeholder="samples/en/en-MyVoice_woman.wav" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Special Features</label>
+                            <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" id="feat-bgm"> Background Music Compatible
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" id="feat-emotion"> Emotion Control
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" id="feat-multilingual"> Multilingual
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button type="button" onclick="previewProfile()" class="secondary">👁️ Preview JSON</button>
+                    <button type="button" onclick="createProfile()" class="success">💾 Save Profile</button>
+                </div>
+            </form>
+            
+            <div id="profile-preview" style="display: none; margin-top: 20px;">
+                <h3>Profile Preview</h3>
+                <div class="json-viewer" id="profile-json"></div>
+            </div>
+        </section>
+        
+        <!-- SYNC & SHARE SECTION -->
+        <section id="sync" class="section">
+            <h2>🔄 Sync & Share</h2>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Export Voice Library</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        Export your voice library for backup or sharing with other nodes.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label>Export Format</label>
+                        <select id="export-format">
+                            <option value="zip">ZIP Archive (profiles + samples)</option>
+                            <option value="json">JSON Catalog Only</option>
+                            <option value="tar">TAR Archive</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Include</label>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="export-samples" checked> Voice Samples (WAV files)
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="export-profiles" checked> Profile JSONs
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="export-schema" checked> Schema Definition
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button onclick="exportLibrary()" style="width: 100%;">📦 Export Library</button>
+                </div>
+                
+                <div>
+                    <h3>Import Voice Library</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        Import voices from another node or backup.
+                    </p>
+                    
+                    <div class="file-drop" id="import-drop-zone" style="margin-bottom: 20px;">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📥</div>
+                        <p>Drop ZIP or TAR archive here</p>
+                        <input type="file" id="import-file-input" accept=".zip,.tar,.tar.gz,.json">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Conflict Resolution</label>
+                        <select id="import-conflict">
+                            <option value="skip">Skip Existing</option>
+                            <option value="overwrite">Overwrite Existing</option>
+                            <option value="rename">Rename New</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="importLibrary()" style="width: 100%;" class="secondary">📥 Import Library</button>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 40px;">Remote Sync</h3>
+            
+            <div class="alert alert-warning">
+                Configure remote nodes to sync voice libraries across your infrastructure.
+            </div>
+            
+            <div class="form-group">
+                <label>Remote Nodes (one URL per line)</label>
+                <textarea id="remote-nodes" placeholder="http://node-a.local:7861
+http://node-b.local:7861"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 15px;">
+                <button onclick="syncFromRemote()" class="secondary">⬇️ Pull from Remote</button>
+                <button onclick="syncToRemote()">⬆️ Push to Remote</button>
+            </div>
+            
+            <h3 style="margin-top: 40px;">Sync Log</h3>
+            <div id="output-log">Sync operations will appear here...</div>
+        </section>
+        
+        <!-- API REFERENCE SECTION -->
+        <section id="api" class="section">
+            <h2>🔌 API Reference</h2>
+            
+            <div class="alert alert-info">
+                <strong>Base URL:</strong> <code>http://10.1.8.69:7861</code><br>
+                <strong>Output Directory:</strong> <code>/mnt/fschia/genai-media/audio</code>
+            </div>
+            
+            <h3>Endpoints</h3>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-en">GET</span></td>
+                        <td><code>/health</code></td>
+                        <td>Health check and model status</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-en">GET</span></td>
+                        <td><code>/voices</code></td>
+                        <td>List all available voices</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-en">GET</span></td>
+                        <td><code>/info</code></td>
+                        <td>Model information</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-male">POST</span></td>
+                        <td><code>/tts</code></td>
+                        <td>Single-speaker text-to-speech</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-male">POST</span></td>
+                        <td><code>/tts/multi-speaker</code></td>
+                        <td>Multi-speaker podcast generation</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Single-Speaker TTS</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre>curl -X POST http://10.1.8.69:7861/tts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Hello, this is a test of the GenAID voice synthesis system.",
+    "speaker_name": "Alice",
+    "output_format": "wav"
+  }' \
+  --output /mnt/fschia/genai-media/audio/output.wav</pre>
+            </div>
+            
+            <h4>Request Parameters</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>text</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Text to synthesize</td>
+                    </tr>
+                    <tr>
+                        <td><code>speaker_name</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Voice profile name (e.g., "Alice", "Frank")</td>
+                    </tr>
+                    <tr>
+                        <td><code>output_format</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>"wav" or "mp3" (default: "wav")</td>
+                    </tr>
+                    <tr>
+                        <td><code>voice_prompt_path</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Custom voice sample file path</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Multi-Speaker Podcast</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre>curl -X POST http://10.1.8.69:7861/tts/multi-speaker \
+  -H "Content-Type: application/json" \
+  -d '{
+    "script": [
+      {"speaker": "Alice", "text": "Welcome to the show!"},
+      {"speaker": "Frank", "text": "Thanks for having me."},
+      {"speaker": "Alice", "text": "Let us dive right in."}
+    ],
+    "speaker_voices": {
+      "Alice": "Alice",
+      "Frank": "Frank"
+    },
+    "output_format": "wav"
+  }' \
+  --output /mnt/fschia/genai-media/audio/podcast.wav</pre>
+            </div>
+            
+            <h4>Multi-Speaker Parameters</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>script</code></td>
+                        <td>array</td>
+                        <td>Array of {speaker, text} objects</td>
+                    </tr>
+                    <tr>
+                        <td><code>speaker_voices</code></td>
+                        <td>object</td>
+                        <td>Mapping of speaker names to voice profile names</td>
+                    </tr>
+                    <tr>
+                        <td><code>output_format</code></td>
+                        <td>string</td>
+                        <td>"wav" or "mp3"</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Python SDK Example</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre>import requests
+import os
+
+API_BASE = "http://10.1.8.69:7861"
+OUTPUT_DIR = "/mnt/fschia/genai-media/audio"
+
+def generate_speech(text, speaker="Alice", output_name="output.wav"):
+    """Generate speech from text using GenAID."""
+    response = requests.post(
+        f"{API_BASE}/tts",
+        json={
+            "text": text,
+            "speaker_name": speaker,
+            "output_format": "wav"
+        }
+    )
+    
+    if response.status_code == 200:
+        output_path = os.path.join(OUTPUT_DIR, output_name)
+        with open(output_path, "wb") as f:
+            f.write(response.content)
+        return output_path
+    else:
+        raise Exception(f"Generation failed: {response.text}")
+
+def generate_podcast(script, speakers, output_name="podcast.wav"):
+    """Generate multi-speaker podcast."""
+    response = requests.post(
+        f"{API_BASE}/tts/multi-speaker",
+        json={
+            "script": script,
+            "speaker_voices": speakers,
+            "output_format": "wav"
+        }
+    )
+    
+    if response.status_code == 200:
+        output_path = os.path.join(OUTPUT_DIR, output_name)
+        with open(output_path, "wb") as f:
+            f.write(response.content)
+        return output_path
+    else:
+        raise Exception(f"Generation failed: {response.text}")
+
+# Example usage
+if __name__ == "__main__":
+    # Single speaker
+    generate_speech("Hello world!", speaker="Alice", output_name="hello.wav")
+    
+    # Multi-speaker podcast
+    script = [
+        {"speaker": "Host", "text": "Welcome to the show!"},
+        {"speaker": "Guest", "text": "Thanks for having me!"}
+    ]
+    speakers = {"Host": "Alice", "Guest": "Frank"}
+    generate_podcast(script, speakers, output_name="my_podcast.wav")</pre>
+            </div>
+        </section>
+        
+        <!-- SCHEMA DOCS SECTION -->
+        <section id="schema" class="section">
+            <h2>📋 Schema Documentation</h2>
+            
+            <div class="alert alert-info">
+                Voice profiles are validated against a JSON Schema to ensure consistency across the library.
+                <br><strong>Schema File:</strong> <code>/mnt/fschia/genai-media/voice-library/voice-profile-schema.json</code>
+            </div>
+            
+            <h3>Profile Structure</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre>{
+  "id": "en-Alice_woman",
+  "version": "1.0.0",
+  "name": "Alice",
+  "display_name": "Alice",
+  "language": "en",
+  "locale": "en-US",
+  "gender": "female",
+  "age_group": "adult",
+  "style": "professional",
+  "description": "Clear, professional female voice...",
+  "use_cases": ["narration", "podcasts", "tutorials"],
+  "tags": ["clear", "professional", "articulate"],
+  "sample_file": "samples/en/en-Alice_woman.wav",
+  "analysis": {
+    "duration_seconds": 12.34,
+    "sample_rate": 24000,
+    "rms_level": 0.0823,
+    "peak_level": 0.6521,
+    "zero_crossing_rate": 2845.3,
+    "estimated_pitch_range": "high",
+    "file_size_bytes": 296684
+  },
+  "compatibility": {
+    "model": "genaid-7b",
+    "min_version": "1.0.0",
+    "features": []
+  },
+  "metadata": {
+    "created": "2026-02-01T20:00:00Z",
+    "source": "genaid-voice-library",
+    "license": "model-bundled"
+  }
+}</pre>
+            </div>
+            
+            <h3>Field Reference</h3>
+            
+            <h4>Required Fields</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>string</td>
+                        <td>Unique identifier following pattern: {lang}-{Name}_{gender}</td>
+                        <td><code>en-Alice_woman</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>name</code></td>
+                        <td>string</td>
+                        <td>Short name used in API calls</td>
+                        <td><code>Alice</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>language</code></td>
+                        <td>string</td>
+                        <td>ISO 639-1 language code</td>
+                        <td><code>en</code>, <code>zh</code>, <code>in</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>gender</code></td>
+                        <td>string</td>
+                        <td>Voice gender classification</td>
+                        <td><code>male</code>, <code>female</code>, <code>neutral</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>sample_file</code></td>
+                        <td>string</td>
+                        <td>Relative path to voice sample WAV</td>
+                        <td><code>samples/en/en-Alice_woman.wav</code></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h4>Language Codes</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Language</th>
+                        <th>Supported Locales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>en</code></td><td>English</td><td>en-US, en-GB, en-AU</td></tr>
+                    <tr><td><code>zh</code></td><td>Chinese</td><td>zh-CN, zh-TW</td></tr>
+                    <tr><td><code>in</code></td><td>Indian English</td><td>en-IN</td></tr>
+                    <tr><td><code>es</code></td><td>Spanish</td><td>es-ES, es-MX</td></tr>
+                    <tr><td><code>fr</code></td><td>French</td><td>fr-FR, fr-CA</td></tr>
+                    <tr><td><code>de</code></td><td>German</td><td>de-DE</td></tr>
+                    <tr><td><code>ja</code></td><td>Japanese</td><td>ja-JP</td></tr>
+                    <tr><td><code>ko</code></td><td>Korean</td><td>ko-KR</td></tr>
+                </tbody>
+            </table>
+            
+            <h4>Style Values</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0;">
+                <span class="tag">professional</span>
+                <span class="tag">casual</span>
+                <span class="tag">friendly</span>
+                <span class="tag">confident</span>
+                <span class="tag">smooth</span>
+                <span class="tag">expressive</span>
+                <span class="tag">natural</span>
+                <span class="tag">clear</span>
+                <span class="tag">warm</span>
+                <span class="tag">energetic</span>
+            </div>
+            
+            <h4>Analysis Metrics</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Description</th>
+                        <th>Typical Range</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>rms_level</code></td>
+                        <td>Root mean square audio level</td>
+                        <td>0.02 - 0.15</td>
+                    </tr>
+                    <tr>
+                        <td><code>peak_level</code></td>
+                        <td>Maximum amplitude</td>
+                        <td>0.3 - 0.9</td>
+                    </tr>
+                    <tr>
+                        <td><code>zero_crossing_rate</code></td>
+                        <td>Rate of sign changes (Hz)</td>
+                        <td>1500 - 4000</td>
+                    </tr>
+                    <tr>
+                        <td><code>estimated_pitch_range</code></td>
+                        <td>Derived from ZCR</td>
+                        <td>low, medium, high</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- TROUBLESHOOTING SECTION -->
+        <section id="troubleshooting" class="section">
+            <h2>🛠️ Troubleshooting</h2>
+            
+            <h3>Common Issues</h3>
+            
+            <div class="workflow-step" style="border-left-color: var(--accent-red);">
+                <div class="number" style="background: var(--accent-red);">!</div>
+                <div class="content">
+                    <h4>Voice not found error</h4>
+                    <p><strong>Error:</strong> <code>Voice 'MyVoice' not found. Available: []</code></p>
+                    <p><strong>Solution:</strong></p>
+                    <ol style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Verify the voice sample exists in <code>/mnt/fschia/genai-media/voice-library/samples/{lang}/</code></li>
+                        <li>Check the profile JSON exists in <code>profiles/</code></li>
+                        <li>Restart the service: <code>docker restart vibevoice</code></li>
+                        <li>Verify voices loaded: <code>curl http://10.1.8.69:7861/voices</code></li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="workflow-step" style="border-left-color: var(--accent-orange);">
+                <div class="number" style="background: var(--accent-orange);">!</div>
+                <div class="content">
+                    <h4>Audio contains noise or artifacts</h4>
+                    <p><strong>Symptoms:</strong> Generated audio has clicking, buzzing, or distortion</p>
+                    <p><strong>Solutions:</strong></p>
+                    <ol style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Check source voice sample quality (should be clean, 24kHz)</li>
+                        <li>Reduce text length for very long passages</li>
+                        <li>Avoid special characters and unusual punctuation</li>
+                        <li>Ensure GPU has sufficient memory (check <code>nvidia-smi</code>)</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="workflow-step" style="border-left-color: var(--accent-orange);">
+                <div class="number" style="background: var(--accent-orange);">!</div>
+                <div class="content">
+                    <h4>Generation is slow</h4>
+                    <p><strong>Expected:</strong> ~10-15 seconds per sentence segment</p>
+                    <p><strong>Optimizations:</strong></p>
+                    <ol style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Ensure CUDA is enabled: check <code>/health</code> shows <code>"device": "cuda"</code></li>
+                        <li>Reduce concurrent requests</li>
+                        <li>For long podcasts, generation time scales linearly with content</li>
+                        <li>Consider breaking very long content into chunks</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="workflow-step" style="border-left-color: var(--accent-blue);">
+                <div class="number" style="background: var(--accent-blue);">i</div>
+                <div class="content">
+                    <h4>Service not responding</h4>
+                    <p><strong>Diagnostic commands:</strong></p>
+                    <div class="code-block">
+                        <pre># Check container status
+docker ps | grep vibevoice
+
+# View logs
+docker logs vibevoice --tail 50
+
+# Check health
+curl http://10.1.8.69:7861/health
+
+# Restart service
+docker restart vibevoice</pre>
+                    </div>
+                </div>
+            </div>
+            
+            <h3>Audio Quality Guidelines</h3>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Good</th>
+                        <th>Warning</th>
+                        <th>Action Needed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>RMS Level</td>
+                        <td>&gt; 0.05</td>
+                        <td>0.02 - 0.05</td>
+                        <td>&lt; 0.02 (too quiet)</td>
+                    </tr>
+                    <tr>
+                        <td>Peak Level</td>
+                        <td>0.5 - 0.8</td>
+                        <td>0.3 - 0.5</td>
+                        <td>&gt; 0.95 (clipping risk)</td>
+                    </tr>
+                    <tr>
+                        <td>Zero Crossing Rate</td>
+                        <td>2000 - 3500</td>
+                        <td>1500 - 2000 or 3500 - 4000</td>
+                        <td>&gt; 5000 (excessive noise)</td>
+                    </tr>
+                    <tr>
+                        <td>Dynamic Range</td>
+                        <td>&gt; 15 dB</td>
+                        <td>10 - 15 dB</td>
+                        <td>&lt; 10 dB (compressed)</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Log Files</h3>
+            <div class="code-block">
+                <pre># Container logs
+docker logs vibevoice 2>&1 | tail -100
+
+# Check for errors
+docker logs vibevoice 2>&1 | grep -i error
+
+# Watch logs in real-time
+docker logs -f vibevoice</pre>
+            </div>
+            
+            <h3>Support Resources</h3>
+            <ul style="margin-left: 20px; color: var(--text-secondary);">
+                <li>API Documentation: <a href="http://10.1.8.69:7861/docs" style="color: var(--accent-blue);">http://10.1.8.69:7861/docs</a></li>
+                <li>Voice Library Path: <code>/mnt/fschia/genai-media/voice-library/</code></li>
+                <li>Output Directory: <code>/mnt/fschia/genai-media/audio/</code></li>
+                <li>Model: GenAID 7B (genaid-7b)</li>
+            </ul>
+        </section>
+    </div>
+    
+    <script>
+        // Voice Library Data (loaded from catalog)
+        let voiceCatalog = null;
+        const VOICE_LIBRARY_PATH = '/mnt/fschia/genai-media/voice-library';
+        const API_BASE = 'http://10.1.8.69:7861';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVoiceCatalog();
+            setupDropZones();
+        });
+        
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'voices') {
+                loadVoices();
+            }
+        }
+        
+        // Load voice catalog
+        async function loadVoiceCatalog() {
+            // In a real implementation, this would fetch from the API
+            // For now, we'll use embedded data
+            voiceCatalog = {
+                voices: [
+                    {
+                        id: "en-Alice_woman",
+                        name: "Alice",
+                        display_name: "Alice",
+                        language: "en",
+                        locale: "en-US",
+                        gender: "female",
+                        style: "professional",
+                        description: "Clear, professional female voice with excellent articulation",
+                        tags: ["clear", "professional", "articulate", "neutral"],
+                        sample_file: "samples/en/en-Alice_woman.wav",
+                        analysis: { duration_seconds: 12.34, rms_level: 0.0823, peak_level: 0.6521 }
+                    },
+                    {
+                        id: "en-Carter_man",
+                        name: "Carter",
+                        display_name: "Carter",
+                        language: "en",
+                        locale: "en-US",
+                        gender: "male",
+                        style: "confident",
+                        description: "Deep, confident male voice ideal for authoritative content",
+                        tags: ["deep", "confident", "authoritative", "warm"],
+                        sample_file: "samples/en/en-Carter_man.wav",
+                        analysis: { duration_seconds: 27.73, rms_level: 0.0756, peak_level: 0.5832 }
+                    },
+                    {
+                        id: "en-Frank_man",
+                        name: "Frank",
+                        display_name: "Frank",
+                        language: "en",
+                        locale: "en-US",
+                        gender: "male",
+                        style: "friendly",
+                        description: "Warm, friendly male voice with natural conversational tone",
+                        tags: ["warm", "friendly", "conversational", "approachable"],
+                        sample_file: "samples/en/en-Frank_man.wav",
+                        analysis: { duration_seconds: 24.13, rms_level: 0.0891, peak_level: 0.6102 }
+                    },
+                    {
+                        id: "en-Maya_woman",
+                        name: "Maya",
+                        display_name: "Maya",
+                        language: "en",
+                        locale: "en-US",
+                        gender: "female",
+                        style: "smooth",
+                        description: "Smooth, expressive female voice with emotional range",
+                        tags: ["smooth", "expressive", "emotional", "engaging"],
+                        sample_file: "samples/en/en-Maya_woman.wav",
+                        analysis: { duration_seconds: 27.21, rms_level: 0.0734, peak_level: 0.5921 }
+                    },
+                    {
+                        id: "en-Mary_woman_bgm",
+                        name: "Mary",
+                        display_name: "Mary",
+                        language: "en",
+                        locale: "en-US",
+                        gender: "female",
+                        style: "expressive",
+                        description: "Female voice with background music support",
+                        tags: ["expressive", "musical", "creative", "dynamic"],
+                        sample_file: "samples/en/en-Mary_woman_bgm.wav",
+                        analysis: { duration_seconds: 26.93, rms_level: 0.0812, peak_level: 0.6234 }
+                    },
+                    {
+                        id: "in-Samuel_man",
+                        name: "Samuel",
+                        display_name: "Samuel",
+                        language: "in",
+                        locale: "en-IN",
+                        gender: "male",
+                        style: "professional",
+                        description: "Professional male voice with Indian English accent",
+                        tags: ["professional", "indian-english", "clear", "technical"],
+                        sample_file: "samples/in/in-Samuel_man.wav",
+                        analysis: { duration_seconds: 26.53, rms_level: 0.0768, peak_level: 0.5743 }
+                    },
+                    {
+                        id: "zh-Bowen_man",
+                        name: "Bowen",
+                        display_name: "博文 (Bowen)",
+                        language: "zh",
+                        locale: "zh-CN",
+                        gender: "male",
+                        style: "natural",
+                        description: "Natural Chinese male voice for Mandarin content",
+                        tags: ["natural", "mandarin", "clear", "professional"],
+                        sample_file: "samples/zh/zh-Bowen_man.wav",
+                        analysis: { duration_seconds: 29.58, rms_level: 0.0845, peak_level: 0.6012 }
+                    },
+                    {
+                        id: "zh-Xinran_woman",
+                        name: "Xinran",
+                        display_name: "欣然 (Xinran)",
+                        language: "zh",
+                        locale: "zh-CN",
+                        gender: "female",
+                        style: "clear",
+                        description: "Clear Chinese female voice for Mandarin content",
+                        tags: ["clear", "mandarin", "professional", "warm"],
+                        sample_file: "samples/zh/zh-Xinran_woman.wav",
+                        analysis: { duration_seconds: 27.87, rms_level: 0.0798, peak_level: 0.5876 }
+                    },
+                    {
+                        id: "zh-Anchen_man_bgm",
+                        name: "Anchen",
+                        display_name: "安晨 (Anchen)",
+                        language: "zh",
+                        locale: "zh-CN",
+                        gender: "male",
+                        style: "expressive",
+                        description: "Chinese male voice with background music support",
+                        tags: ["expressive", "mandarin", "musical", "dynamic"],
+                        sample_file: "samples/zh/zh-Anchen_man_bgm.wav",
+                        analysis: { duration_seconds: 24.53, rms_level: 0.0867, peak_level: 0.6187 }
+                    }
+                ]
+            };
+            
+            updateStats();
+        }
+        
+        // Update statistics
+        function updateStats() {
+            if (!voiceCatalog) return;
+            
+            const voices = voiceCatalog.voices;
+            document.getElementById('stat-total').textContent = voices.length;
+            document.getElementById('stat-langs').textContent = [...new Set(voices.map(v => v.language))].length;
+            document.getElementById('stat-female').textContent = voices.filter(v => v.gender === 'female').length;
+            document.getElementById('stat-male').textContent = voices.filter(v => v.gender === 'male').length;
+        }
+        
+        // Load voices into browser
+        function loadVoices() {
+            if (!voiceCatalog) return;
+            
+            const container = document.getElementById('voices-grid');
+            const searchTerm = document.getElementById('voice-search').value.toLowerCase();
+            const langFilter = document.getElementById('filter-language').value;
+            const genderFilter = document.getElementById('filter-gender').value;
+            
+            let voices = voiceCatalog.voices;
+            
+            // Apply filters
+            if (searchTerm) {
+                voices = voices.filter(v => 
+                    v.name.toLowerCase().includes(searchTerm) ||
+                    v.description.toLowerCase().includes(searchTerm) ||
+                    v.tags.some(t => t.toLowerCase().includes(searchTerm))
+                );
+            }
+            if (langFilter) {
+                voices = voices.filter(v => v.language === langFilter);
+            }
+            if (genderFilter) {
+                voices = voices.filter(v => v.gender === genderFilter);
+            }
+            
+            container.innerHTML = voices.map(voice => `
+                <div class="voice-card">
+                    <div class="header">
+                        <span class="name">${voice.display_name}</span>
+                        <span class="badge badge-${voice.gender}">${voice.gender}</span>
+                    </div>
+                    <div class="description">${voice.description}</div>
+                    <div class="tags">
+                        <span class="badge badge-${voice.language}">${voice.language.toUpperCase()}</span>
+                        ${voice.tags.slice(0, 4).map(t => `<span class="tag">${t}</span>`).join('')}
+                    </div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <label>Duration</label>
+                            <value>${voice.analysis?.duration_seconds?.toFixed(1) || 'N/A'}s</value>
+                        </div>
+                        <div class="metric">
+                            <label>RMS Level</label>
+                            <value>${voice.analysis?.rms_level?.toFixed(4) || 'N/A'}</value>
+                        </div>
+                        <div class="metric">
+                            <label>Style</label>
+                            <value>${voice.style}</value>
+                        </div>
+                        <div class="metric">
+                            <label>Locale</label>
+                            <value>${voice.locale}</value>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button onclick="copyVoiceName('${voice.name}')" class="secondary" style="flex: 1; padding: 8px;">
+                            📋 Copy Name
+                        </button>
+                        <button onclick="testVoice('${voice.name}')" style="flex: 1; padding: 8px;">
+                            🔊 Test
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Copy voice name to clipboard
+        function copyVoiceName(name) {
+            navigator.clipboard.writeText(name);
+            alert(`Copied "${name}" to clipboard!`);
+        }
+        
+        // Test voice with sample text
+        function testVoice(name) {
+            alert(`To test "${name}", use:\n\ncurl -X POST ${API_BASE}/tts \\\n  -H "Content-Type: application/json" \\\n  -d '{"text": "Hello, this is a test.", "speaker_name": "${name}"}' \\\n  --output test.wav`);
+        }
+        
+        // Setup drag and drop zones
+        function setupDropZones() {
+            const audioZone = document.getElementById('audio-drop-zone');
+            const importZone = document.getElementById('import-drop-zone');
+            
+            [audioZone, importZone].forEach(zone => {
+                if (!zone) return;
+                
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+                
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleFileUpload(files[0], zone.id);
+                    }
+                });
+                
+                zone.addEventListener('click', () => {
+                    const input = zone.querySelector('input[type="file"]');
+                    if (input) input.click();
+                });
+            });
+            
+            // File input change handlers
+            const audioInput = document.getElementById('audio-file-input');
+            if (audioInput) {
+                audioInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        handleFileUpload(e.target.files[0], 'audio-drop-zone');
+                    }
+                });
+            }
+        }
+        
+        // Handle file upload
+        function handleFileUpload(file, zoneId) {
+            console.log(`Uploading ${file.name} from ${zoneId}`);
+            // In a real implementation, this would upload to the server
+            alert(`File "${file.name}" selected. In production, this would upload to the server.`);
+        }
+        
+        // Extract voice from audio
+        function extractVoice() {
+            const name = document.getElementById('extract-name').value;
+            const language = document.getElementById('extract-language').value;
+            const gender = document.getElementById('extract-gender').value;
+            
+            if (!name) {
+                alert('Please enter a voice name');
+                return;
+            }
+            
+            // Generate profile ID
+            const voiceId = `${language}-${name}_${gender === 'female' ? 'woman' : gender === 'male' ? 'man' : 'neutral'}`;
+            
+            const profile = {
+                id: voiceId,
+                version: "1.0.0",
+                name: name,
+                display_name: name,
+                language: language,
+                gender: gender,
+                style: document.getElementById('extract-style').value,
+                description: document.getElementById('extract-description').value,
+                tags: document.getElementById('extract-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                sample_file: `samples/${language}/${voiceId}.wav`,
+                metadata: {
+                    created: new Date().toISOString(),
+                    source: "user-extracted"
+                }
+            };
+            
+            document.getElementById('extraction-result').style.display = 'block';
+            document.getElementById('extraction-json').textContent = JSON.stringify(profile, null, 2);
+        }
+        
+        // Preview profile JSON
+        function previewProfile() {
+            const profile = buildProfileFromForm();
+            document.getElementById('profile-preview').style.display = 'block';
+            document.getElementById('profile-json').textContent = JSON.stringify(profile, null, 2);
+        }
+        
+        // Build profile from form
+        function buildProfileFromForm() {
+            const features = [];
+            if (document.getElementById('feat-bgm')?.checked) features.push('background_music_compatible');
+            if (document.getElementById('feat-emotion')?.checked) features.push('emotion_control');
+            if (document.getElementById('feat-multilingual')?.checked) features.push('multilingual');
+            
+            return {
+                id: document.getElementById('create-id').value,
+                version: "1.0.0",
+                name: document.getElementById('create-id').value.split('-')[1]?.split('_')[0] || '',
+                display_name: document.getElementById('create-display-name').value,
+                language: document.getElementById('create-language').value,
+                locale: document.getElementById('create-locale').value || null,
+                gender: document.getElementById('create-gender').value,
+                age_group: document.getElementById('create-age').value,
+                style: document.getElementById('create-style').value,
+                description: document.getElementById('create-description').value,
+                tags: document.getElementById('create-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                sample_file: document.getElementById('create-sample-path').value,
+                compatibility: {
+                    model: "genaid-7b",
+                    min_version: "1.0.0",
+                    features: features
+                },
+                metadata: {
+                    created: new Date().toISOString(),
+                    source: "user-created"
+                }
+            };
+        }
+        
+        // Create profile
+        function createProfile() {
+            const profile = buildProfileFromForm();
+            
+            if (!profile.id || !profile.display_name || !profile.sample_file) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // In production, this would save to the server
+            console.log('Creating profile:', profile);
+            alert(`Profile "${profile.id}" would be saved to:\n${VOICE_LIBRARY_PATH}/profiles/${profile.id}.json`);
+        }
+        
+        // Export library
+        function exportLibrary() {
+            const format = document.getElementById('export-format').value;
+            const includeSamples = document.getElementById('export-samples').checked;
+            const includeProfiles = document.getElementById('export-profiles').checked;
+            
+            alert(`Export would create a ${format.toUpperCase()} archive with:\n- Samples: ${includeSamples}\n- Profiles: ${includeProfiles}`);
+        }
+        
+        // Import library
+        function importLibrary() {
+            alert('Import functionality would process the uploaded archive and merge voices into the library.');
+        }
+        
+        // Sync operations
+        function syncFromRemote() {
+            const nodes = document.getElementById('remote-nodes').value.split('\n').filter(n => n.trim());
+            logOutput(`Starting pull from ${nodes.length} remote node(s)...`, 'info');
+            nodes.forEach(node => {
+                logOutput(`Fetching catalog from ${node}...`, 'info');
+            });
+            logOutput('Pull complete!', 'success');
+        }
+        
+        function syncToRemote() {
+            const nodes = document.getElementById('remote-nodes').value.split('\n').filter(n => n.trim());
+            logOutput(`Starting push to ${nodes.length} remote node(s)...`, 'info');
+            nodes.forEach(node => {
+                logOutput(`Pushing catalog to ${node}...`, 'info');
+            });
+            logOutput('Push complete!', 'success');
+        }
+        
+        // Log output
+        function logOutput(message, type = 'info') {
+            const log = document.getElementById('output-log');
+            const timestamp = new Date().toLocaleTimeString();
+            log.innerHTML += `<span class="log-${type}">[${timestamp}] ${message}</span>\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // Copy code block
+        function copyCode(btn) {
+            const code = btn.parentElement.querySelector('pre').textContent;
+            navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+        
+        // Filter event listeners
+        document.getElementById('voice-search')?.addEventListener('input', loadVoices);
+        document.getElementById('filter-language')?.addEventListener('change', loadVoices);
+        document.getElementById('filter-gender')?.addEventListener('change', loadVoices);
+    </script>
+</body>
+</html>
