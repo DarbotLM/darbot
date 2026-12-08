@@ -171,6 +171,8 @@ jobs:
             "${single_user[@]}" --set ingress.enabled=true
           refuses "single-user administrator access through an HTTPRoute" \
             "${single_user[@]}" --set httpRoute.enabled=true
+          refuses "single-user administrator access through a NodePort" \
+            "${single_user[@]}" --set server.service.type=NodePort
           # The public example key, which the server will not start with. Only where this chart
           # holds the secret: with a store, the value is not readable at template time, so the
           # refusal is deliberately not armed and asserting it here would be asserting a bug.
