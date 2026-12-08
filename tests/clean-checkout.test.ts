@@ -78,6 +78,12 @@ describe("a clone that has only run bun install", () => {
     expect(ignored).toContain("!.env.example");
   });
 
+  test("does not require private package feeds for a root install", () => {
+    const lock = readFileSync(join(root, "bun.lock"), "utf8");
+    expect(lock).not.toContain("https://packagefeedproxy.microsoft.io/");
+    expect(lock).not.toContain("https://ms-feed-25.pkgs.visualstudio.com/");
+  });
+
   test("standalone server packaging includes and builds its local SDK workspaces", () => {
     const dockerfile = readFileSync(join(root, "server", "Dockerfile"), "utf8");
     expect(dockerfile).toContain("COPY packages packages");

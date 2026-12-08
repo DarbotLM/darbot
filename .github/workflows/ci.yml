@@ -149,6 +149,28 @@ jobs:
             fi
             echo "refused: $why"
           }
+          # Prove a local trial still renders, then change only its exposure. Clearing the
+          # provider and public URL makes these exercise the route guard rather than OAuth checks.
+          single_user=(
+            --set config.singleUser=true
+            --set-string config.publicUrl=
+            --set-string config.auth.google.clientId=
+            --set-string config.auth.microsoft.clientId=
+            --set-string config.auth.okta.clientId=
+            --set server.service.type=ClusterIP
+            --set ingress.enabled=false
+            --set httpRoute.enabled=false
+          )
+          helm template ci charts/darbot \
+            --values charts/darbot/ci/${{ matrix.target }}-values.yaml \
+            --set-string secrets.keyEncryptionKey="$(openssl rand -base64 32)" \
+            --api-versions agents.x-k8s.io/v1beta1/Sandbox \
+            --api-versions extensions.agents.x-k8s.io/v1beta1/SandboxTemplate \
+            "${single_user[@]}" >/dev/null
+          refuses "single-user administrator access through an Ingress" \
+            "${single_user[@]}" --set ingress.enabled=true
+          refuses "single-user administrator access through an HTTPRoute" \
+            "${single_user[@]}" --set httpRoute.enabled=true
           # The public example key, which the server will not start with. Only where this chart
           # holds the secret: with a store, the value is not readable at template time, so the
           # refusal is deliberately not armed and asserting it here would be asserting a bug.

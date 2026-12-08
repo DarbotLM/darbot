@@ -67,6 +67,10 @@ This template renders nothing.
 {{- fail "config.singleUser serves every visitor as one administrator, so it must not be combined with a public URL. Configure an identity provider and set config.initialAdminEmails instead." }}
 {{- end }}
 
+{{- if and .Values.config.singleUser (or .Values.ingress.enabled .Values.httpRoute.enabled) }}
+{{- fail "config.singleUser serves every visitor as one administrator, so ingress.enabled and httpRoute.enabled must be false. Configure an identity provider before exposing this deployment." }}
+{{- end }}
+
 {{- /*
   Intelligence, which is not optional.
 
