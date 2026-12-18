@@ -2340,6 +2340,20 @@ export function CopilotWorkspace({
           });
       if (mountedRef.current) {
         if (attachments.length) composerContentRef.current?.sent();
+        const localAnswer = result.localAnswer;
+        if (
+          localAnswer &&
+          !control &&
+          !attachments.length &&
+          activeTurnRef.current === turnId &&
+          sessionIdRef.current === activeSession.sessionId
+        ) {
+          const id = nextMessageId.current++;
+          setMessages((current) => [
+            ...current,
+            { id, role: "assistant", text: localAnswer },
+          ]);
+        }
         setStatusText(describeStopReason(result.stopReason));
         setChats((current) =>
           current.map((item) =>

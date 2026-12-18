@@ -26,6 +26,9 @@ use crate::history_sources::ledger::{record_protocol_audit, AuditOutcome, Protoc
 use crate::problem::Problem;
 use crate::quiet;
 
+mod learning;
+pub use learning::init_learning;
+
 const ACP_TIMEOUT: Duration = Duration::from_secs(15);
 const ACP_SESSION_TIMEOUT: Duration = Duration::from_secs(120);
 const ACP_SESSION_OPEN_TIMEOUT: Duration = Duration::from_secs(5 * 60);
@@ -436,6 +439,8 @@ pub struct CopilotSessionConfig {
 #[serde(rename_all = "camelCase")]
 pub struct CopilotPromptResult {
     pub stop_reason: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub local_answer: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -837,6 +842,12 @@ impl CopilotRuntimeState {
     ) -> Result<CopilotPromptResult, Problem> {
         require_local_agent(agent.as_deref())?;
         let text = required_text(prompt.clone(), "prompt")?;
+        if control_ticket.is_none() && learning::enabled() {
+            if let Some(job) = learning::Job::parse(&text) {
+                let target = agent.as_deref().unwrap_or_default();
+                return self.current()?.learning_prompt(&session_id, target, job);
+            }
+        }
         self.current()?.prompt_blocks(
             session_id.clone(),
             vec![json!({"type":"text","text":text})],
@@ -2040,6 +2051,8 @@ struct ActiveTurn {
     recipient: Option<String>,
     selection: Option<(String, String)>,
     dispatched: bool,
+    predicting: bool,
+    capture: Option<learning::Capture>,
 }
 
 impl SessionState {
@@ -2648,17 +2661,37 @@ impl CopilotRuntime {
                 recipient: recipient.map(str::to_owned),
                 selection,
                 dispatched: false,
+                predicting: false,
+                capture: None,
             });
             call
         };
+        // Untagged, attachment, fleet and controlled prompts report only busy time.
+        let _lease = learning::Lease::begin();
+        self.finish_prompt(&session_id, call, None)
+    }
+
+    fn finish_prompt(
+        &self,
+        session_id: &str,
+        call: InFlight,
+        lesson: Option<(&learning::Lease, Value)>,
+    ) -> Result<CopilotPromptResult, Problem> {
         let id = call.id;
         let result = self.core.finish_request(call, ACP_PROMPT_TIMEOUT, || {
             request_timeout("session/prompt", ACP_PROMPT_TIMEOUT)
         });
-        if let Some(session) = self.core.sessions.lock().unwrap().get_mut(&session_id) {
+        let mut capture = None;
+        if let Some(session) = self.core.sessions.lock().unwrap().get_mut(session_id) {
             if let Some(turn) = session.turn.as_ref().filter(|turn| turn.request == id) {
                 if result.is_err() && turn.dispatched {
-                    let _ = self.cancel_session_work(&session_id);
+                    let _ = self.cancel_session_work(session_id);
+                }
+                if turn.dispatched
+                    && session.changing_agent.is_none()
+                    && session.agent == turn.recipient
+                {
+                    capture = session.turn.as_mut().and_then(|turn| turn.capture.take());
                 }
                 session.turn = None;
             }
@@ -2669,11 +2702,26 @@ impl CopilotRuntime {
             .and_then(Value::as_str)
             .ok_or_else(|| Problem::plain("GitHub Copilot returned an invalid prompt result."))?
             .to_string();
-        Ok(CopilotPromptResult { stop_reason })
+        if let (Some((lease, payload)), Some(capture)) = (lesson, capture) {
+            lease.observe(payload, capture, &stop_reason);
+        }
+        Ok(CopilotPromptResult {
+            stop_reason,
+            local_answer: None,
+        })
     }
 
     fn cancel(&self, session_id: String) -> Result<(), Problem> {
         let session_id = self.known_session(session_id)?;
+        if let Some(session) = self.core.sessions.lock().unwrap().get_mut(&session_id) {
+            if let Some(turn) = session.turn.as_mut() {
+                if turn.predicting {
+                    session.turn = None;
+                    return Ok(());
+                }
+                turn.capture = None;
+            }
+        }
         self.cancel_session_work(&session_id)
     }
 
@@ -3307,6 +3355,9 @@ fn route_runtime_message<R: Runtime>(core: &Arc<RuntimeCore>, app: &AppHandle<R>
             "Invalid JSON-RPC envelope.",
         );
         return;
+    }
+    if learning::enabled() && message.get("method").is_some() {
+        learning::record_update(core, &message);
     }
     if message.get("result").is_some() || message.get("error").is_some() {
         if let Some(id) = message.get("id").and_then(json_id_key) {

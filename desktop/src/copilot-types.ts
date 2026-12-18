@@ -803,6 +803,7 @@ export type CopilotAvailableCommand = {
 
 export type CopilotPromptResult = {
   stopReason: string;
+  localAnswer?: string;
 };
 
 export type CopilotTerminalOutput = {

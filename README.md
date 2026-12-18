@@ -52,6 +52,15 @@ A Bot is any endpoint speaking [AG-UI](https://github.com/ag-ui-protocol/ag-ui),
   <img src="assets/architecture-light.svg" alt="You talk to the server, which sends the turn to a Bot over AG-UI. Every tool call the Bot makes comes back through the gateway, which resolves the target, decides it against your policy, records an audit row, and only then acts, or refuses and names the rule. Allowed browser and file actions reach that Bot's own computer, one container each with its own Chromium, logins and workspace, built by the supervisor. Decisions land in PostgreSQL and threads in darbotlm Intelligence.">
 </picture>
 
+## Optional local learning
+
+Each registered coworker and native Copilot agent can learn four structured
+support jobs from explicitly tagged requests. The configured agent answers
+first. After a quiet period, an offline worker trains a CPU classifier or a
+Qwen LoRA adapter and tests each job separately. See
+[Idle learning](docs/idle-learning.md) for setup, data boundaries and rollback.
+The service and capture are off by default.
+
 ## GitHub Copilot desktop runtime
 
 The native desktop application can use GitHub Copilot CLI as an alternate agent

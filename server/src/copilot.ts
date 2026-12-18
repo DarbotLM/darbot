@@ -10,7 +10,15 @@ import {
 } from "@darbotlm/runtime/v2";
 import { createCopilotHonoHandler } from "@darbotlm/runtime/v2/hono";
 import type { Observable } from "rxjs";
-import { defer, finalize, from, fromEvent, switchMap, takeUntil } from "rxjs";
+import {
+  defer,
+  finalize,
+  from,
+  fromEvent,
+  Subject,
+  switchMap,
+  takeUntil,
+} from "rxjs";
 import { z } from "zod";
 import {
   COMPUTER_GUIDANCE,
@@ -28,6 +36,7 @@ import {
 import type { AgentFetch, StallGuard } from "./channels/stall-guard";
 import type { DeploymentConfig } from "./config";
 import { desktopTelemetryProperties } from "./desktop-telemetry";
+import { busyOnly, type IdleLearning, idleLearningFor } from "./idle-learning";
 import type { SelectableSkill, Selection } from "./plugins/selection";
 import {
   latestUserText,
@@ -1284,7 +1293,7 @@ function remoteAgentWithStandingRole(
    * straight away. `defer` puts the work on the subscription, which is where the run actually
    * begins, so nothing happens until somebody is listening and a retried run chooses again.
    */
-  return new CloningRemoteAgent(remote, (target) => {
+  return new CloningRunAgent(remote, (target) => {
     target.use((input, next) =>
       defer(() =>
         from(narrow ? narrow(input) : Promise.resolve(tools)).pipe(
@@ -1354,13 +1363,27 @@ function mastradarbotContext({
   ];
 }
 
-class CloningRemoteAgent extends AbstractAgent {
+export class CloningRunAgent extends AbstractAgent {
   headers?: AgentHeaders;
   private readonly remote: HeaderBearingAgent;
+  private readonly stopped?: Subject<void>;
+
+  // Keep one middleware chain. Nesting two agents and invoking the inner
+  // run() directly would skip the remote role, grants and callback signing.
+  static withLearning(agent: AbstractAgent, learning: IdleLearning) {
+    return agent instanceof CloningRunAgent
+      ? new CloningRunAgent(
+          agent.remote,
+          agent.attachdarbotMiddleware,
+          learning,
+        )
+      : new CloningRunAgent(agent, undefined, learning);
+  }
 
   constructor(
     remote: AbstractAgent,
-    private readonly attachdarbotMiddleware: (target: AbstractAgent) => void,
+    private readonly attachdarbotMiddleware?: (target: AbstractAgent) => void,
+    private readonly learning?: IdleLearning,
   ) {
     super({
       agentId: remote.agentId,
@@ -1374,7 +1397,12 @@ class CloningRemoteAgent extends AbstractAgent {
     if (this.remote.headers) {
       this.headers = { ...this.remote.headers };
     }
-    this.attachdarbotMiddleware(this);
+    if (learning) {
+      const stopped = new Subject<void>();
+      this.stopped = stopped;
+      this.use((input, next) => learning(input, next).pipe(takeUntil(stopped)));
+    }
+    this.attachdarbotMiddleware?.(this);
   }
 
   run(input: RunAgentInput): Observable<BaseEvent> {
@@ -1389,15 +1417,18 @@ class CloningRemoteAgent extends AbstractAgent {
   }
 
   abortRun(): void {
+    // Stop also covers a prediction that has not reached the teacher yet.
+    this.stopped?.next();
     this.remote.abortRun();
     super.abortRun();
   }
 
   clone() {
     const clonedRemote = this.remote.clone() as AbstractAgent;
-    const clone = new CloningRemoteAgent(
+    const clone = new CloningRunAgent(
       clonedRemote,
       this.attachdarbotMiddleware,
+      this.learning,
     );
     if (this.headers) {
       clone.headers = { ...this.headers };
@@ -1699,7 +1730,7 @@ export async function resolveRuntimeAgents(
   const apiKey = registered.some((agent) => agent.type === "built_in")
     ? await resolveModelApiKey()
     : null;
-  return buildAgents(
+  const built = await buildAgents(
     registered,
     model,
     apiKey,
@@ -1716,6 +1747,18 @@ export async function resolveRuntimeAgents(
     loadAttachment,
     markAttachmentsSent,
   );
+  const activity = initiator && busyOnly();
+  if (activity) {
+    for (const profile of registered) {
+      if (profile.type !== "unavailable") {
+        built[profile.id] = CloningRunAgent.withLearning(
+          built[profile.id],
+          activity,
+        );
+      }
+    }
+  }
+  return built;
 }
 
 /** What one Bot may call, for the person whose request this is. */
@@ -1821,8 +1864,11 @@ export function createRequestAgents(
 ) {
   return async ({ request }: { request: Request }) => {
     const actor = await identifyActor(request);
-    return resolveRuntimeAgents(
-      () => loadAgents(actor),
+    const roster = await loadAgents(actor);
+    const loadInstructions = loadInstructionsForActor?.(actor.id);
+    let instructions: string | null = null;
+    const agents = await resolveRuntimeAgents(
+      async () => roster,
       model,
       resolveModelApiKey,
       stallGuard,
@@ -1835,13 +1881,28 @@ export function createRequestAgents(
       handoffForActor?.(actor.id),
       // Every Bot this person can see, so no `onlyBotId` here; the instructions follow it.
       undefined,
-      loadInstructionsForActor?.(actor.id),
+      loadInstructions
+        ? async () => {
+            instructions = await loadInstructions();
+            return instructions;
+          }
+        : undefined,
       // No initiator: a request is a person asking, which is the default this path has always
       // carried. Named only so the attachments after it land in the right position.
       undefined,
       loadAttachmentForActor?.(actor.id),
       markAttachmentsSentForActor?.(actor.id),
     );
+    for (const profile of roster) {
+      const learning = idleLearningFor(actor.id, profile, model, instructions);
+      if (learning) {
+        agents[profile.id] = CloningRunAgent.withLearning(
+          agents[profile.id],
+          learning,
+        );
+      }
+    }
+    return agents;
   };
 }
 

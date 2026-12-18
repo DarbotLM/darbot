@@ -3287,6 +3287,13 @@ fn quit_menu_accelerator() -> Option<&'static str> {
 }
 
 fn main() {
+    // Consume the optional local learner credentials before any threads, WebViews,
+    // CLI, terminal or tool processes start. Children must not inherit the bearer.
+    let token = std::env::var("DARBOT_LEARNING_TOKEN").ok();
+    let scope = std::env::var("DARBOT_LEARNING_SCOPE").ok();
+    std::env::remove_var("DARBOT_LEARNING_TOKEN");
+    std::env::remove_var("DARBOT_LEARNING_SCOPE");
+    copilot::init_learning(token, scope);
     if let Some(code) = darbot_desktop_lib::native_capture::run_worker() {
         std::process::exit(code);
     }
