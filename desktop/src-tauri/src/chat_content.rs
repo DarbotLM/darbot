@@ -717,6 +717,33 @@ pub async fn chat_content_pick(
 }
 
 #[tauri::command]
+pub fn chat_content_paste_png(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, ChatContent>,
+    owner: ContentOwner,
+    data: String,
+) -> Result<ContentSnapshot, Problem> {
+    if data.len() > FILE_LIMIT.div_ceil(3) * 4 {
+        return Err(fail("Paste a PNG image no larger than 2 MiB."));
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .map_err(|_| fail("The pasted image could not be decoded."))?;
+    let image = entry(
+        window.label(),
+        &owner,
+        "Pasted image.png".into(),
+        "image/png",
+        bytes,
+        "Pasted image",
+        false,
+    )?;
+    let mut store = state.0.lock().unwrap();
+    store.insert(window.label(), &owner, image)?;
+    store.snapshot(window.label(), &owner)
+}
+
+#[tauri::command]
 pub fn chat_content_text(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, ChatContent>,

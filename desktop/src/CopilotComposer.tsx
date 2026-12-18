@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ClipboardEventHandler,
   type ReactNode,
 } from "react";
 
@@ -34,9 +35,9 @@ type Props = {
   agentName: string;
   disabled: boolean;
   visible?: boolean;
-  ensureConversation: () => void;
+  ensureConversation: () => string | undefined;
   onState: (count: number, protectedContent: boolean, pending: boolean) => void;
-  editor: ReactNode;
+  editor: (paste: ClipboardEventHandler<HTMLTextAreaElement>) => ReactNode;
   controls: ReactNode;
   primaryAction: ReactNode;
 };
@@ -82,6 +83,7 @@ export const CopilotComposer = forwardRef<ComposerContentHandle, Props>(
     const [ready, setReady] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const generation = useRef(0);
+    const firstPaste = useRef<{ scope: string; file: File } | null>(null);
     const inFlight = useRef(false);
     const snapshotRef = useRef(snapshot);
     snapshotRef.current = snapshot;
@@ -167,6 +169,8 @@ export const CopilotComposer = forwardRef<ComposerContentHandle, Props>(
 
     useEffect(() => {
       const epoch = ++generation.current;
+      const queued = firstPaste.current;
+      firstPaste.current = null;
       apply(empty());
       setReady(false);
       setSources(null);
@@ -182,6 +186,8 @@ export const CopilotComposer = forwardRef<ComposerContentHandle, Props>(
           if (generation.current !== epoch) return;
           if (next) apply(next);
           setReady(!!owner && visible);
+          if (owner && queued?.scope === contentScope)
+            void attachPaste(queued.file, owner);
         })
         .catch((failure) => {
           if (generation.current === epoch) setError(problem(failure));
@@ -327,6 +333,48 @@ export const CopilotComposer = forwardRef<ComposerContentHandle, Props>(
         apply,
       );
     }
+    async function attachPaste(file: File, recipient: ContentOwner) {
+      const epoch = generation.current;
+      await run(async () => {
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read the pasted image."));
+          reader.onload = () => resolve(String(reader.result).split(",")[1]);
+          reader.readAsDataURL(file);
+        });
+        if (epoch !== generation.current)
+          throw new Error("The attachment recipient changed.");
+        return invoke<ContentSnapshot>("chat_content_paste_png", {
+          owner: recipient, data,
+        });
+      }, apply);
+    }
+
+    const pasteImage: ClipboardEventHandler<HTMLTextAreaElement> = (event) => {
+      const files = Array.from(event.clipboardData.files);
+      const images = (files.length ? files : Array.from(event.clipboardData.items)
+        .filter((item) => item.kind === "file")
+        .map((item) => item.getAsFile()))
+        .filter((file): file is File => !!file && file.type.startsWith("image/"));
+      if (!images.length) return;
+      event.preventDefault();
+      const [file] = images;
+      if (images.length !== 1 || file.type !== "image/png" || file.size > 2 * 1024 * 1024) {
+        setError("Paste one PNG image at a time, no larger than 2 MiB.");
+        return;
+      }
+      if (!visible || disabled || inFlight.current || (owner && !ready)) {
+        setError("The composer is not ready for attachments. Try pasting again.");
+        return;
+      }
+      if (owner) {
+        void attachPaste(file, owner);
+      } else {
+        const id = ensureConversation();
+        if (id) firstPaste.current = { scope: JSON.stringify({ conversationId: id, agentId }), file };
+        else setError("Open a conversation before pasting an image.");
+      }
+    };
     async function chooseScreen(ongoing: boolean) {
       setMenu(false);
       setShare(ongoing);
@@ -354,7 +402,7 @@ export const CopilotComposer = forwardRef<ComposerContentHandle, Props>(
 
     return (
       <section className="copilot-composer-input" aria-label="Message composer">
-        {editor}
+        {editor(pasteImage)}
         <div className="copilot-content" aria-label="Message attachments">
           {snapshot.leaseId && (
             <button

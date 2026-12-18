@@ -3365,6 +3365,7 @@ fn main() {
             chat_content::chat_content_activate,
             chat_content::chat_content_pick,
             chat_content::chat_content_text,
+            chat_content::chat_content_paste_png,
             chat_content::chat_content_remove,
             chat_content::chat_content_send,
             chat_content::chat_capture_sources,

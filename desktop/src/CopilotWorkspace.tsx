@@ -1000,7 +1000,7 @@ export function CopilotWorkspace({
         agent?.name ?? (selectedAgentId || "Copilot CLI"),
       );
       selectConversation({ ...draft, draft: text });
-      return;
+      return draft.conversationId;
     }
     const id = activeConversation.conversationId;
     setChats((current) =>
@@ -4113,17 +4113,16 @@ export function CopilotWorkspace({
                   openDialog === null
                 }
                 disabled={busy || !eventsReady || dashboardId !== null}
-                ensureConversation={() => {
-                  if (!activeConversation) updateDraft(prompt);
-                }}
+                ensureConversation={() => activeConversation?.conversationId ?? updateDraft(prompt)}
                 onState={contentStateChanged}
-                editor={
+                editor={(onPaste) => (
                   <textarea
                     ref={promptRef}
                     id="copilot-prompt"
                     rows={2}
                     data-ui-action="workspace_edit_draft"
                     value={prompt}
+                    onPaste={onPaste}
                     onChange={(event) => updateDraft(event.target.value)}
                     maxLength={MAX_DRAFT_LENGTH}
                     onKeyDown={(event) => {
@@ -4139,7 +4138,7 @@ export function CopilotWorkspace({
                     disabled={busy || !eventsReady}
                     placeholder="Describe what you want to do"
                   />
-                }
+                )}
                 controls={
                   <>
                     <select
