@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS rounds(
  candidate TEXT PRIMARY KEY, bucket TEXT, created REAL, incumbent TEXT,
  ntrain INTEGER, nexam INTEGER, old_hits INTEGER, hits INTEGER, wins INTEGER, losses INTEGER,
  outcome TEXT);
+CREATE TABLE IF NOT EXISTS comparisons(
+ candidate TEXT PRIMARY KEY, bucket TEXT, trials TEXT);
 CREATE INDEX IF NOT EXISTS by_bucket ON examples(bucket, exam, seq);
 CREATE INDEX IF NOT EXISTS by_date ON routes(created);
 """
@@ -56,9 +58,9 @@ class Store:
         bucket = self.key(identity)
         _, agent, job = identity
         with self.connection() as db:
-            db.execute("INSERT OR IGNORE INTO buckets(id,agent,job,engine) VALUES(?,?,?,?)",
-                       (bucket, agent, job, self.engine))
-            current = db.execute("SELECT active FROM buckets WHERE id=? AND paused=0",
+            db.execute("INSERT OR IGNORE INTO buckets(id,agent,job,engine,revision) VALUES(?,?,?,?,?)",
+                       (bucket, agent, job, self.engine, secrets.randbits(62)))
+            current = db.execute("SELECT active, revision FROM buckets WHERE id=? AND paused=0",
                                  (bucket,)).fetchone()
         answer = model = None
         # Keep sampling the teacher even after a job has earned the local route.
@@ -72,7 +74,10 @@ class Store:
         route = str(uuid.uuid4())
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM buckets WHERE id=? AND paused=1", (bucket,)).fetchone():
+            if not current or not db.execute(
+                "SELECT 1 FROM buckets WHERE id=? AND paused=0 AND revision=?",
+                (bucket, current["revision"])
+            ).fetchone():
                 return {"route": None, "model": "teacher", "answer": None,
                         "teacherPrompt": instruction(job, prompt)}
             if answer and not db.execute(
@@ -149,6 +154,9 @@ class Store:
                        (candidate, work["id"], time.time(), work["active"],
                         *(report.get(k) for k in ("ntrain", "nexam", "old_hits", "hits", "wins", "losses")),
                         outcome))
+            if "trials" in report:
+                db.execute("INSERT INTO comparisons VALUES(?,?,?)",
+                           (candidate, work["id"], compact(report["trials"])))
             return promoted
 
     def control(self, bucket, action):
@@ -159,7 +167,7 @@ class Store:
                 raise ValueError("unknown bucket")
             db.execute("UPDATE buckets SET revision=revision+1 WHERE id=?", (bucket,))
             if action == "forget":
-                for table in ("routes", "examples", "rounds"):
+                for table in ("routes", "examples", "rounds", "comparisons"):
                     db.execute(f"DELETE FROM {table} WHERE bucket=?", (bucket,))
                 db.execute("DELETE FROM buckets WHERE id=?", (bucket,))
             elif action == "rollback":

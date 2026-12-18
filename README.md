@@ -56,8 +56,10 @@ A Bot is any endpoint speaking [AG-UI](https://github.com/ag-ui-protocol/ag-ui),
 
 Each registered coworker and native Copilot agent can learn four structured
 support jobs from explicitly tagged requests. The configured agent answers
-first. After a quiet period, an offline worker trains a CPU classifier or a
-Qwen LoRA adapter and tests each job separately. See
+first. After a quiet period, a local worker compares CPU classifiers,
+trained adapters and approved local model servers on held-out tasks. Each agent
+can select its own model families and training methods through
+[adaptive profiles](docs/idle-learning.md#adaptive-profiles). See
 [Idle learning](docs/idle-learning.md) for setup, data boundaries and rollback.
 The service and capture are off by default.
 

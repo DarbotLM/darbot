@@ -9,13 +9,16 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import engine
-from .jobs import compact
+from . import engine, profiles
+from .jobs import compact, digest
 
 
 class School:
     def __init__(self, store, base, quiet):
-        self.store, self.base, self.quiet = store, base, quiet
+        self.store, self.quiet = store, quiet
+        self.catalog = base if isinstance(base, profiles.Catalog) else profiles.single(base, store.engine)
+        self.source = self.catalog.source
+        self.signature = self.catalog.signature
         self.lock = threading.Lock()
         self.device = threading.Lock()
         self.changed = threading.Event()
@@ -25,6 +28,33 @@ class School:
         self.predictor = None
         self.cached = None
         self.training = False
+
+    def refresh(self):
+        """Install one validated configuration between rounds, evicting old weights."""
+        if not self.source:
+            return
+        try:
+            signature = digest(self.source.read_text("utf-8-sig"))
+        except (OSError, UnicodeError):
+            signature = "unreadable"
+        if self.signature == signature:
+            return
+        # The watcher is the only writer. Keep serving on the teacher while
+        # computing checkpoint hashes. Never reuse a loaded profile on a change.
+        if not self.device.acquire(blocking=False):
+            return
+        try:
+            self.release_model()
+            self.catalog = None
+            self.signature = signature
+            try:
+                self.catalog = profiles.read(self.source)
+                self.signature = self.catalog.signature
+                print("Idle learning profiles reloaded", flush=True)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                print("Invalid profile change. Using teacher until corrected.", flush=True)
+        finally:
+            self.device.release()
 
     def activity(self, path, body):
         with self.lock:
@@ -45,8 +75,8 @@ class School:
         if torch and torch.cuda.is_initialized():
             torch.cuda.empty_cache()
 
-    def infer(self, model, job, prompt):
-        if not self.device.acquire(blocking=False):
+    def infer(self, agent, model, job, prompt):
+        if not self.catalog or not self.device.acquire(blocking=False):
             return None
         answer = None
 
@@ -55,7 +85,8 @@ class School:
             try:
                 if self.cached != model:
                     self.release_model()
-                    self.predictor = engine.load(self.store, self.base, model, job)
+                    choices = self.catalog.select(agent, job)
+                    self.predictor = engine.load(self.store, choices, model, job)
                     self.cached = model
                 answer = self.predictor(prompt)
             except Exception as error:
@@ -79,7 +110,7 @@ class School:
             raise ValueError("unknown endpoint")
         self.activity(path, body)
         if path == "/predict":
-            return self.store.predict(body, self.infer)
+            return self.store.predict(body, lambda *args: self.infer(body["agent"], *args))
         if path == "/observe":
             return {"saved": self.store.observe(body)}
         return {}
@@ -99,6 +130,9 @@ class School:
         context = multiprocessing.get_context("spawn")
         while not self.stop.wait(2):
             try:
+                self.refresh()
+                if not self.catalog:
+                    continue
                 work = self.claim()
                 if work and self.device.acquire(blocking=False):
                     try:

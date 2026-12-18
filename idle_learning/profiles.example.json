@@ -1,0 +1,83 @@
+{
+  "profiles": {
+    "edge": {
+      "kind": "cpu"
+    },
+    "qwen": {
+      "kind": "transformers",
+      "family": "qwen",
+      "base": "~/Models/Qwen2.5-1.5B-Instruct",
+      "trainer": "peft",
+      "adapter": "lora"
+    },
+    "qwen-unsloth": {
+      "kind": "transformers",
+      "family": "qwen",
+      "base": "~/Models/Qwen2.5-1.5B-Instruct",
+      "trainer": "unsloth",
+      "adapter": "lora"
+    },
+    "bitnet-master": {
+      "kind": "transformers",
+      "family": "bitnet",
+      "base": "~/Models/bitnet-b1.58-2B-4T-bf16",
+      "trainer": "peft",
+      "adapter": "lora"
+    },
+    "llama-dora": {
+      "kind": "transformers",
+      "family": "llama",
+      "base": "~/Models/Llama-3.2-1B-Instruct",
+      "trainer": "peft",
+      "adapter": "dora"
+    },
+    "phi-ia3": {
+      "kind": "transformers",
+      "family": "phi",
+      "base": "~/Models/Phi-3-mini-4k-instruct",
+      "trainer": "peft",
+      "adapter": "ia3"
+    },
+    "bitnet-server": {
+      "kind": "bitnet.cpp",
+      "model": "bitnet-local-v1",
+      "port": 8080,
+      "revision": "v1"
+    },
+    "ollama-qwen": {
+      "kind": "ollama",
+      "model": "qwen2.5:1.5b",
+      "port": 11434,
+      "revision": "v1"
+    }
+  },
+  "default": [
+    "edge",
+    "qwen",
+    "bitnet-master"
+  ],
+  "agents": {
+    "general-assistant": {
+      "intent": [
+        "edge",
+        "qwen",
+        "qwen-unsloth",
+        "bitnet-master"
+      ]
+    },
+    "knowledge": {
+      "extract": [
+        "qwen",
+        "llama-dora",
+        "phi-ia3",
+        "edge"
+      ]
+    },
+    "risk-analyst": {
+      "refund": [
+        "edge",
+        "qwen"
+      ]
+    }
+  }
+}

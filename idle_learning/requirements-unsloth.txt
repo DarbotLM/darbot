@@ -1,0 +1,3 @@
+# Optional trainer for BF16 CUDA systems with compatible torch and Triton.
+-r requirements-qwen.txt
+unsloth==2026.3.2
