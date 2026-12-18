@@ -62,9 +62,9 @@
     "tsdown": "^0.20.3",
     "typescript": "^5.2.3",
     "valibot": "^1.2.0",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
-    "@ag-ui/core": ">=0.0.48"
+    "@ag-ui/core": "0.0.59"
   }
 }
