@@ -428,7 +428,11 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--engine", choices=("vibevoice", "personaplex"), required=True)
     result.add_argument("--model-dir", type=Path, required=True)
     result.add_argument("--tokenizer", type=Path, required=True)
-    result.add_argument("--output-root", type=Path, required=True)
+    media = os.environ.get("GENAI_MEDIA_ROOT", "").strip()
+    if media and not Path(media).is_absolute():
+        result.error("GENAI_MEDIA_ROOT must be an absolute directory")
+    result.add_argument("--output-root", type=Path, required=not media,
+                        default=Path(media) / "audio" / "gen-audio" if media else None)
     result.add_argument("--voice-root", type=Path, required=True)
     result.add_argument("--host", default="127.0.0.1")
     result.add_argument("--port", type=int, required=True)

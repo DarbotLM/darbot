@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
-    [string]$OutputRoot = "\\fschia\genai-media\audio",
-    [string]$VoiceRoot = "\\fschia\genai-media\audio\voice-library",
-    [string]$VibeModelDir = "\\fschia\dlm-lib\MSFT\VibeVoice\7B",
-    [string]$PersonaModelDir = "\\fschia\dlm-lib\NVIDIA\Personaplex-7B",
+    [string]$OutputRoot,
+    [string]$VoiceRoot = $env:GENAID_VOICES_DIR,
+    [string]$VibeModelDir = $env:GEN_AUDIO_VIBEVOICE_7B_MODEL,
+    [string]$PersonaModelDir = $env:GEN_AUDIO_PERSONAPLEX_MODEL,
     [ValidateSet("both", "vibevoice", "personaplex")]
     [string]$Engine = "both",
     [ValidateSet("auto", "cuda", "cpu")]
@@ -21,6 +21,21 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$mediaRoot = $env:GENAI_MEDIA_ROOT
+if (!$mediaRoot) { $mediaRoot = [Environment]::GetEnvironmentVariable('GENAI_MEDIA_ROOT','User') }
+if (!$VibeModelDir) { $VibeModelDir = [Environment]::GetEnvironmentVariable('GEN_AUDIO_VIBEVOICE_7B_MODEL','User') }
+if (!$PersonaModelDir) { $PersonaModelDir = [Environment]::GetEnvironmentVariable('GEN_AUDIO_PERSONAPLEX_MODEL','User') }
+if (!$OutputRoot) {
+    if (!$mediaRoot -or ![IO.Path]::IsPathFullyQualified($mediaRoot)) {
+        throw 'Set GENAI_MEDIA_ROOT to an absolute media directory or supply -OutputRoot.'
+    }
+    $OutputRoot = Join-Path $mediaRoot 'audio\gen-audio'
+}
+if (!$VoiceRoot) {
+    $VoiceRoot = if ($mediaRoot) { Join-Path $mediaRoot 'audio\voice-library' } else { Join-Path $OutputRoot 'voice-library' }
+}
+if ($Engine -ne 'personaplex' -and !$VibeModelDir) { throw 'Set GEN_AUDIO_VIBEVOICE_7B_MODEL or supply -VibeModelDir.' }
+if ($Engine -ne 'vibevoice' -and !$PersonaModelDir) { throw 'Set GEN_AUDIO_PERSONAPLEX_MODEL or supply -PersonaModelDir.' }
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $RuntimeRoot = Join-Path $RepoRoot "artifacts\runtime\7b"
 New-Item -ItemType Directory -Path $RuntimeRoot -Force | Out-Null

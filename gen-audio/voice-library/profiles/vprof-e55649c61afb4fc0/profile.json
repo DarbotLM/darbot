@@ -79,7 +79,7 @@
   "profile_id": "vprof-e55649c61afb4fc0",
   "reference_audio": {
     "duration_seconds": 2.593,
-    "path": "/mnt/fschia/genai-media/audio/voice-library/profiles/vprof-e55649c61afb4fc0/reference.wav",
+    "path": "reference.wav",
     "sample_rate": 24000,
     "sha256": "18540cb6bb702e974bc0a157e160015fba6bd84a7f78c0255b4d417fc327ee81"
   },
@@ -87,7 +87,7 @@
   "source": {
     "end_seconds": null,
     "kind": "audio",
-    "path": "/mnt/fschia/genai-media/audio/gaud-cf624c3a09205b9c9eacd2576bdf9a5e.wav",
+    "path": "audio/gaud-cf624c3a09205b9c9eacd2576bdf9a5e.wav",
     "sha256": "798cb993b084aa19518905f450fe51390019f95569a5c574e14c714612755664",
     "start_seconds": 0.0
   },

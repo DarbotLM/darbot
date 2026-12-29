@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import subprocess
 import time
@@ -71,11 +71,19 @@ class ClusterNode:
                     f"cluster node {node_id} {engine} weight must be positive"
                 )
             engine_weights[engine] = engine_weight
+        media = os.environ.get("GENAI_MEDIA_ROOT", "").strip()
+        output_root = row["output_root"]
+        # A coordinator's local drive letter does not identify a shared worker directory.
+        if media.startswith(("\\\\", "//")):
+            shared = PureWindowsPath(media)
+            if not shared.is_absolute() or ".." in shared.parts:
+                raise ValueError("GENAI_MEDIA_ROOT must name an absolute shared directory")
+            output_root = str(shared / "audio" / "gen-audio")
         return cls(
             node_id=node_id,
             ssh=target,
             root=row["root"],
-            output_root=row["output_root"],
+            output_root=output_root,
             voice_root=row["voice_root"],
             model_dirs={key: str(value) for key, value in models.items()},
             weight=weight,

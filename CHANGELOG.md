@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Gen-Audio uses `GENAI_MEDIA_ROOT` for shared artifacts, speech workers
+  and voice references. Set the 7B model directories separately in the
+  launcher. Shared copies are verified by SHA-256 and preserve existing
+  recordings when filenames collide.
+
 ## 0.0.29
 
 - Recover installed desktop conversations whose ACP replay session no longer

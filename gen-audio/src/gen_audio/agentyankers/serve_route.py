@@ -6,7 +6,7 @@ The handler writes files only under ``GEN_AUDIO_ARTIFACT_DIR``.
 
 from __future__ import annotations
 
-import os
+from ..artifacts import resolve_artifact_dir
 from pathlib import Path
 from typing import Any
 
@@ -157,7 +157,7 @@ def _output_dir(requested: Any) -> Path | None:
         return None
     if not isinstance(requested, str) or not requested.strip():
         raise AgentYankersError("output_dir must be a relative directory under GEN_AUDIO_ARTIFACT_DIR")
-    root = os.environ.get("GEN_AUDIO_ARTIFACT_DIR", "").strip()
+    root = resolve_artifact_dir()
     if not root:
         raise AgentYankersError("GEN_AUDIO_ARTIFACT_DIR is unset")
     if "\x00" in requested or requested.startswith(("/", "\\")) or ":" in requested:
@@ -179,7 +179,10 @@ def _recordings(payload: Any, output: Path | None) -> dict[str, np.ndarray]:
         raise AgentYankersError("recordings must be an object of ref id to wav file name")
     if output is None:
         raise AgentYankersError("recordings need output_dir so the wavs stay in the artifact directory")
-    root = Path(os.environ.get("GEN_AUDIO_ARTIFACT_DIR", "")).resolve()
+    configured = resolve_artifact_dir()
+    if configured is None:
+        raise AgentYankersError("No media output directory is configured")
+    root = configured.resolve()
     loaded: dict[str, np.ndarray] = {}
     for ref, name in payload.items():
         if not isinstance(ref, str) or not isinstance(name, str):

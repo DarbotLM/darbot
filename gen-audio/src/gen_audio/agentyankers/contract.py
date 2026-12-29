@@ -31,7 +31,7 @@ ENV_PERSONAPLEX_MODEL = "GENAID_PERSONAPLEX_MODEL_BASE"
 # The private core's EnvVibeVoiceRenderer names GENAID_MODEL_BASE and does not load weights.
 ENV_VIBEVOICE_MODEL = "GEN_AUDIO_VIBEVOICE_MODEL"
 ENV_VOICES_DIR = "GENAID_VOICES_DIR"
-DOCUMENTED_VOICE_ROOT = "/mnt/fschia/genai-media/audio/voice-library"
+DOCUMENTED_VOICE_ROOT = "${GENAI_MEDIA_ROOT}/audio/voice-library"
 
 _PHONE_PATTERNS = (
     re.compile(r"\+\d[\d\s().-]{7,}\d"),

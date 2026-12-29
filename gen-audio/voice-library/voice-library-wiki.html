@@ -517,7 +517,7 @@
 │                    GenAID Voice Library                          │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
-│  /mnt/fschia/genai-media/voice-library/                         │
+│  ${GENAI_MEDIA_ROOT}/voice-library/                         │
 │  ├── voice-catalog.json       # Master catalog of all voices    │
 │  ├── voice-profile-schema.json # JSON Schema for validation     │
 │  ├── voice-library-wiki.html  # This documentation              │
@@ -530,7 +530,7 @@
 │      ├── zh/                  # Chinese voices                  │
 │      └── in/                  # Indian English voices           │
 │                                                                  │
-│  /mnt/fschia/genai-media/audio/                                 │
+│  ${GENAI_MEDIA_ROOT}/audio/                                 │
 │  └── [generated audio outputs]                                   │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
@@ -948,7 +948,7 @@ http://node-b.local:7861"></textarea>
             
             <div class="alert alert-info">
                 <strong>Base URL:</strong> <code>http://10.1.8.69:7861</code><br>
-                <strong>Output Directory:</strong> <code>/mnt/fschia/genai-media/audio</code>
+                <strong>Output Directory:</strong> <code>${GENAI_MEDIA_ROOT}/audio</code>
             </div>
             
             <h3>Endpoints</h3>
@@ -1000,7 +1000,7 @@ http://node-b.local:7861"></textarea>
     "speaker_name": "Alice",
     "output_format": "wav"
   }' \
-  --output /mnt/fschia/genai-media/audio/output.wav</pre>
+  --output "${GENAI_MEDIA_ROOT}/audio/output.wav"</pre>
             </div>
             
             <h4>Request Parameters</h4>
@@ -1058,7 +1058,7 @@ http://node-b.local:7861"></textarea>
     },
     "output_format": "wav"
   }' \
-  --output /mnt/fschia/genai-media/audio/podcast.wav</pre>
+  --output "${GENAI_MEDIA_ROOT}/audio/podcast.wav"</pre>
             </div>
             
             <h4>Multi-Speaker Parameters</h4>
@@ -1096,7 +1096,7 @@ http://node-b.local:7861"></textarea>
 import os
 
 API_BASE = "http://10.1.8.69:7861"
-OUTPUT_DIR = "/mnt/fschia/genai-media/audio"
+OUTPUT_DIR = os.path.join(os.environ["GENAI_MEDIA_ROOT"], "audio")
 
 def generate_speech(text, speaker="Alice", output_name="output.wav"):
     """Generate speech from text using GenAID."""
@@ -1157,7 +1157,7 @@ if __name__ == "__main__":
             
             <div class="alert alert-info">
                 Voice profiles are validated against a JSON Schema to ensure consistency across the library.
-                <br><strong>Schema File:</strong> <code>/mnt/fschia/genai-media/voice-library/voice-profile-schema.json</code>
+                <br><strong>Schema File:</strong> <code>${GENAI_MEDIA_ROOT}/voice-library/voice-profile-schema.json</code>
             </div>
             
             <h3>Profile Structure</h3>
@@ -1327,7 +1327,7 @@ if __name__ == "__main__":
                     <p><strong>Error:</strong> <code>Voice 'MyVoice' not found. Available: []</code></p>
                     <p><strong>Solution:</strong></p>
                     <ol style="margin-left: 20px; color: var(--text-secondary);">
-                        <li>Verify the voice sample exists in <code>/mnt/fschia/genai-media/voice-library/samples/{lang}/</code></li>
+                        <li>Verify the voice sample exists in <code>${GENAI_MEDIA_ROOT}/voice-library/samples/{lang}/</code></li>
                         <li>Check the profile JSON exists in <code>profiles/</code></li>
                         <li>Restart the service: <code>docker restart vibevoice</code></li>
                         <li>Verify voices loaded: <code>curl http://10.1.8.69:7861/voices</code></li>
@@ -1440,8 +1440,8 @@ docker logs -f vibevoice</pre>
             <h3>Support Resources</h3>
             <ul style="margin-left: 20px; color: var(--text-secondary);">
                 <li>API Documentation: <a href="http://10.1.8.69:7861/docs" style="color: var(--accent-blue);">http://10.1.8.69:7861/docs</a></li>
-                <li>Voice Library Path: <code>/mnt/fschia/genai-media/voice-library/</code></li>
-                <li>Output Directory: <code>/mnt/fschia/genai-media/audio/</code></li>
+                <li>Voice Library Path: <code>${GENAI_MEDIA_ROOT}/voice-library/</code></li>
+                <li>Output Directory: <code>${GENAI_MEDIA_ROOT}/audio/</code></li>
                 <li>Model: GenAID 7B (genaid-7b)</li>
             </ul>
         </section>
@@ -1450,7 +1450,7 @@ docker logs -f vibevoice</pre>
     <script>
         // Voice Library Data (loaded from catalog)
         let voiceCatalog = null;
-        const VOICE_LIBRARY_PATH = '/mnt/fschia/genai-media/voice-library';
+        const VOICE_LIBRARY_PATH = '.';
         const API_BASE = 'http://10.1.8.69:7861';
         
         // Initialize
