@@ -21,6 +21,7 @@ function state(): ControlState {
     window: { id: "main", widget: false, front: false },
     surface: "workspace",
     dialog: null,
+    settingsCategory: "agents",
     agentId: "owned-agent",
     dashboardAgentId: null,
     busy: false,
@@ -132,6 +133,23 @@ test("snapshot returns real state without executing an action", async () => {
     },
     failure: null,
   });
+});
+
+test("app control selects the settings category before category-specific actions", async () => {
+  const f = fixture((action) => {
+    if (action.action === "settings_select_category") {
+      f.current.settingsCategory = action.category;
+    }
+  });
+  f.current.dialog = "settings";
+  await f.bridge.receive(
+    envelope(f.current, {
+      action: "settings_select_category",
+      category: "app-control",
+    }),
+  );
+  expect(f.acks[0]?.failure).toBeNull();
+  expect(f.current.settingsCategory).toBe("app-control");
 });
 
 test("claim rejection and deadline expiry prevent all queued execution", async () => {

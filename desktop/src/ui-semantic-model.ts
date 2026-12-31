@@ -841,6 +841,31 @@ export const DESKTOP_UI_ACTIONS = Object.freeze({
     "Choose whether completed messages snap into view when scrolling.",
     args({ enabled: flag }, ["enabled"]),
   ),
+  settings_layout: action(
+    "settings_layout",
+    "settings",
+    "Set Settings layout",
+    "Choose the floating category card or the integrated Settings layout.",
+    args({ layout: choice(["floating", "integrated"]) }, ["layout"]),
+  ),
+  settings_select_category: action(
+    "settings_select_category",
+    "settings",
+    "Select Settings category",
+    "Show one Settings category in the floating card.",
+    args(
+      {
+        category: choice([
+          "agents",
+          "appearance",
+          "workspace",
+          "app-control",
+          "updates",
+        ]),
+      },
+      ["category"],
+    ),
+  ),
   settings_folder: action(
     "settings_folder",
     "settings",

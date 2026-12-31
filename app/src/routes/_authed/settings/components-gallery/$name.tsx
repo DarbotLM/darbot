@@ -9,6 +9,7 @@ import {
   PageShell,
 } from "@/components/layout/page-shell";
 import { SettingsItemBackground } from "@/components/settings/background";
+import { SettingsItem as Item } from "@/components/settings/settings-item";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -17,7 +18,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import {
-  Item,
   ItemActions,
   ItemContent,
   ItemMedia,

@@ -2336,6 +2336,88 @@ test("agent icon settings inspect another agent without opening or configuring i
   ).toBe("true");
 });
 
+test("settings switches categories and layout without losing the active category", async () => {
+  const view = await workspace();
+  const opener = view.getByRole("button", { name: "Settings" });
+  await userEvent.click(opener);
+
+  const dialog = view.getByRole("dialog", { name: "Settings" });
+  expect(dialog.querySelectorAll("#copilot-settings-title")).toHaveLength(1);
+  const fleetPanel = dialog.querySelector(".fleet-panel");
+  const updatesPanel = dialog.querySelector('[aria-label="Desktop updates"]');
+  const appearance = within(dialog).getByRole("button", {
+    name: "Appearance",
+  });
+  expect(appearance.getAttribute("aria-current")).toBeNull();
+  await userEvent.click(appearance);
+  expect(appearance.getAttribute("aria-current")).toBe("page");
+  expect(
+    within(dialog).getByRole("switch", { name: "Floating settings card" }),
+  ).toBeTruthy();
+  expect(fleetPanel?.isConnected).toBe(true);
+  expect(updatesPanel?.isConnected).toBe(true);
+  expect(
+    within(dialog).queryByRole("heading", { name: "Working folder" }),
+  ).toBeNull();
+
+  await userEvent.click(
+    within(dialog).getByRole("switch", { name: "Floating settings card" }),
+  );
+  expect(
+    within(dialog).queryByRole("button", { name: "Appearance" }),
+  ).toBeNull();
+  expect(within(dialog).getByLabelText("Floating settings card")).toBeTruthy();
+  expect(fleetPanel?.isConnected).toBe(true);
+  expect(updatesPanel?.isConnected).toBe(true);
+
+  await userEvent.click(
+    within(dialog).getByLabelText("Floating settings card"),
+  );
+  expect(dialog.querySelectorAll("#copilot-settings-title")).toHaveLength(1);
+  expect(fleetPanel?.isConnected).toBe(true);
+  expect(updatesPanel?.isConnected).toBe(true);
+  expect(
+    within(dialog)
+      .getByRole("button", { name: "Appearance" })
+      .getAttribute("aria-current"),
+  ).toBe("page");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  expect(document.activeElement).toBe(opener);
+});
+
+test("app control selects visible categories and rejects category navigation in integrated layout", async () => {
+  const view = await workspace();
+  await userEvent.click(view.getByRole("button", { name: "Settings" }));
+
+  const firstTicket = await beginControl(
+    { action: "settings_select_category", category: "updates" },
+    await controlSnapshot(),
+  );
+  expect((await controlAck(firstTicket)).failure).toBeNull();
+  await waitFor(() =>
+    expect(
+      view
+        .getByRole("button", { name: "Updates" })
+        .getAttribute("aria-current"),
+    ).toBe("page"),
+  );
+
+  const dialog = view.getByRole("dialog", { name: "Settings" });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Appearance" }),
+  );
+  await userEvent.click(
+    within(dialog).getByRole("switch", { name: "Floating settings card" }),
+  );
+  const integratedTicket = await beginControl(
+    { action: "settings_select_category", category: "workspace" },
+    await controlSnapshot(),
+  );
+  expect((await controlAck(integratedTicket)).failure).toContain(
+    "only be selected in the floating layout",
+  );
+});
+
 test("widget flipping and pinning preserve the mounted composer and local draft", async () => {
   const view = render(
     <DesktopWindow>

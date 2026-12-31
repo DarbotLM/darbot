@@ -1,9 +1,20 @@
 import {
+  createMemoryHistory,
   createRootRouteWithContext,
+  createRouter,
   Navigate,
   Outlet,
+  RouterProvider,
+  useRouter,
+  useRouterState,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  SettingsLayoutProvider,
+  SettingsOpenContext,
+  SettingsOriginContext,
+  useSettingsLayout,
+} from "@/components/settings/settings-layout-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { RouterContext } from "../router-context";
@@ -117,14 +128,111 @@ export function useUnclaimedDropGuard() {
 }
 
 function RootComponent() {
+  const { background } = Route.useRouteContext();
+  if (background) return <Outlet />;
+  return <OuterRoot />;
+}
+
+function OuterRoot() {
   useUnclaimedDropGuard();
   return (
     <div className="min-h-dvh w-full antialiased">
       <ThemeProvider>
-        <TooltipProvider>
-          <Outlet />
-        </TooltipProvider>
+        <SettingsLayoutProvider>
+          <TooltipProvider>
+            <SettingsRouteHost />
+          </TooltipProvider>
+        </SettingsLayoutProvider>
       </ThemeProvider>
     </div>
+  );
+}
+
+function isSettings(pathname: string) {
+  return pathname === "/settings" || pathname.startsWith("/settings/");
+}
+
+export function SettingsRouteHost() {
+  const outer = useRouter();
+  const location = useRouterState({ select: (state) => state.location });
+  const settings = isSettings(location.pathname);
+  const { layout } = useSettingsLayout();
+  const origin = useRef({
+    href: settings ? "/" : location.href,
+    index: settings ? null : location.state.__TSR_index,
+  });
+  if (!settings) {
+    origin.current = { href: location.href, index: location.state.__TSR_index };
+  }
+
+  // The background owns a memory history so its route tree is never replaced by Settings.
+  // Navigation still goes through the browser router; only non-settings locations reach this tree.
+  const [background] = useState(() => {
+    const memory = createMemoryHistory({
+      initialEntries: [settings ? "/" : location.href],
+    });
+    const history = {
+      ...memory,
+      get location() {
+        return memory.location;
+      },
+      get length() {
+        return outer.history.length;
+      },
+      canGoBack: () => outer.history.canGoBack(),
+      block: (...args: Parameters<typeof memory.block>) =>
+        outer.history.block(...args),
+      push: (...args: Parameters<typeof memory.push>) => {
+        outer.history.push(...args);
+        if (isSettings(new URL(args[0], window.location.origin).pathname)) {
+          // Settle the background router's navigation without replacing its mounted route.
+          memory.notify({ type: "REPLACE" });
+        }
+      },
+      replace: (...args: Parameters<typeof memory.replace>) => {
+        outer.history.replace(...args);
+        if (isSettings(new URL(args[0], window.location.origin).pathname)) {
+          memory.notify({ type: "REPLACE" });
+        }
+      },
+      back: (...args: Parameters<typeof memory.back>) =>
+        outer.history.back(...args),
+      forward: (...args: Parameters<typeof memory.forward>) =>
+        outer.history.forward(...args),
+      go: (...args: Parameters<typeof memory.go>) => outer.history.go(...args),
+    };
+    return {
+      memory,
+      router: createRouter({
+        routeTree: outer.routeTree,
+        history,
+        context: { ...outer.options.context, background: true },
+      }),
+    };
+  });
+
+  useLayoutEffect(() => {
+    if (!settings && background.memory.location.href !== location.href) {
+      background.memory.replace(location.href, location.state);
+    }
+  }, [background, location, settings]);
+
+  return (
+    <>
+      <SettingsOpenContext.Provider value={settings && layout === "floating"}>
+        <div
+          style={{
+            display: settings && layout === "integrated" ? "none" : undefined,
+          }}
+        >
+          <RouterProvider router={background.router} />
+        </div>
+      </SettingsOpenContext.Provider>
+      {settings ? (
+        <SettingsOriginContext.Provider value={origin.current}>
+          <Outlet />
+        </SettingsOriginContext.Provider>
+      ) : null}
+    </>
   );
 }

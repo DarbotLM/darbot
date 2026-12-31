@@ -17,9 +17,11 @@ type LegacyWorkspaceChat = CopilotHistorySession & { title: string };
 const STORAGE_KEY = "darbot:copilot:preferences";
 
 export type ThemePreference = "dark" | "light" | "system";
+export type SettingsLayoutPreference = "floating" | "integrated";
 
 type StoredPreferences = {
   theme: ThemePreference;
+  settingsLayout: SettingsLayoutPreference;
   cwd: string | null;
   agentId: string;
   autoScroll: boolean;
@@ -31,6 +33,7 @@ type StoredPreferences = {
 
 const DEFAULTS: StoredPreferences = {
   theme: "dark",
+  settingsLayout: "floating",
   cwd: null,
   agentId: "",
   autoScroll: true,
@@ -63,6 +66,12 @@ function isThemePreference(value: unknown): value is ThemePreference {
   return value === "dark" || value === "light" || value === "system";
 }
 
+function isSettingsLayoutPreference(
+  value: unknown,
+): value is SettingsLayoutPreference {
+  return value === "floating" || value === "integrated";
+}
+
 /** Reads the whole blob, tolerating a missing key, unavailable storage, or malformed JSON. */
 function readAll(): StoredPreferences {
   try {
@@ -75,6 +84,9 @@ function readAll(): StoredPreferences {
       theme: isThemePreference(candidate.theme)
         ? candidate.theme
         : DEFAULTS.theme,
+      settingsLayout: isSettingsLayoutPreference(candidate.settingsLayout)
+        ? candidate.settingsLayout
+        : DEFAULTS.settingsLayout,
       cwd:
         typeof candidate.cwd === "string" && candidate.cwd.length > 0
           ? candidate.cwd
@@ -114,7 +126,19 @@ function readAll(): StoredPreferences {
 /** Merges a partial update into the stored blob. Storage being unavailable is not fatal. */
 function writeAll(patch: Partial<StoredPreferences>): void {
   try {
-    const next = { ...readAll(), ...patch };
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    let existing: Record<string, unknown> = {};
+    if (raw) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          existing = parsed as Record<string, unknown>;
+        }
+      } catch {
+        // A malformed old blob should not prevent a new preference from being saved.
+      }
+    }
+    const next = { ...existing, ...readAll(), ...patch };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch (error) {
     console.warn(
@@ -130,6 +154,19 @@ export function readThemePreference(): ThemePreference {
 
 export function writeThemePreference(value: ThemePreference): void {
   writeAll({ theme: value });
+}
+
+export function readSettingsLayoutPreference(): SettingsLayoutPreference {
+  return readAll().settingsLayout;
+}
+
+export function writeSettingsLayoutPreference(
+  value: SettingsLayoutPreference,
+): void {
+  if (!isSettingsLayoutPreference(value)) {
+    throw new Error("Settings layout must be floating or integrated.");
+  }
+  writeAll({ settingsLayout: value });
 }
 
 export function readStoredCwd(): string | null {

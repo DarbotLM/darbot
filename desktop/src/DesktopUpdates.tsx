@@ -115,7 +115,7 @@ export function DesktopUpdates({
     );
   }
   return (
-    <section aria-label="Desktop updates">
+    <section aria-label="Desktop updates" data-settings-category="updates">
       <h3>Desktop updates</h3>
       <p>
         Verified builds from DarbotLM/darbot. Paired peers share notices only;

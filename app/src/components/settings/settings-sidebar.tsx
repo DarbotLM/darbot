@@ -19,7 +19,7 @@ import {
 
 const appLinkOptions = { to: "/" } satisfies LinkOptions;
 
-const ITEMS: {
+export const ITEMS: {
   /**
    * Whether this entry lights only on its own route.
    *
