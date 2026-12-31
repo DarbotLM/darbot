@@ -46,13 +46,16 @@ import {
   applyTheme,
   readAutoScrollPreference,
   readImportedAgentIds,
+  readSettingsLayoutPreference,
   readSnapScrollPreference,
   readStoredAgentId,
   readStoredCwd,
   readThemePreference,
+  type SettingsLayoutPreference,
   type ThemePreference,
   writeAutoScrollPreference,
   writeImportedAgentIds,
+  writeSettingsLayoutPreference,
   writeSnapScrollPreference,
   writeStoredAgentId,
   writeStoredCwd,
@@ -151,6 +154,15 @@ type DialogKind =
   | "create-agent"
   | "agent"
   | null;
+
+const SETTINGS_CATEGORIES = [
+  { id: "agents", label: "Agents", icon: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7-5h4m-2-2v4" },
+  { id: "appearance", label: "Appearance", icon: "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.7-3.1 1.5 1.5 0 0 1 1.3-2.3H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9M7.5 12h.01M10 7.5h.01M15 7.5h.01" },
+  { id: "workspace", label: "Workspace", icon: "M3 7h7l2 2h9v10H3zM3 7V5h7l2 2" },
+  { id: "app-control", label: "App control", icon: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11m-3-11 2 2 4-4" },
+  { id: "updates", label: "Updates", icon: "M20 7v5h-5M4 17v-5h5m-3.1-3A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.1-2" },
+] as const;
+type SettingsCategory = (typeof SETTINGS_CATEGORIES)[number]["id"];
 
 /** Config options the runtime negotiates but that Darbot deliberately never surfaces. */
 const HIDDEN_CONFIG_IDS = new Set(["allow_all"]);
@@ -819,6 +831,11 @@ export function CopilotWorkspace({
   const [snapScrollEnabled, setSnapScrollEnabled] = useState(
     readSnapScrollPreference,
   );
+  const [settingsLayout, setSettingsLayout] = useState(
+    readSettingsLayoutPreference,
+  );
+  const [settingsCategory, setSettingsCategory] =
+    useState<SettingsCategory>("agents");
   const [stickToBottom, setStickToBottom] = useState(true);
   const [sidepaneDisclosure, setSidepaneDisclosure] =
     useState<SidepaneDisclosure>(() => readSidepaneDisclosure());
@@ -888,6 +905,7 @@ export function CopilotWorkspace({
   const operationRef = useRef(false);
   const mountedRef = useRef(true);
   const settingsDialogRef = useRef<HTMLDialogElement | null>(null);
+  const settingsCategoryRef = useRef<HTMLButtonElement | null>(null);
   const profileDialogRef = useRef<HTMLDialogElement | null>(null);
   const resourcesDialogRef = useRef<HTMLDialogElement | null>(null);
   const conversationsDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -2570,6 +2588,11 @@ export function CopilotWorkspace({
     writeAutoScrollPreference(next);
   }
 
+  function changeSettingsLayout(next: SettingsLayoutPreference) {
+    setSettingsLayout(next);
+    writeSettingsLayoutPreference(next);
+  }
+
   const resolveInitialLocation = useEffectEvent(() => {
     if (!savedWorkspace.ok) return;
     void resolveLocation(activeConversation?.cwd ?? readStoredCwd());
@@ -2678,7 +2701,10 @@ export function CopilotWorkspace({
       if (openDialog === kind && !element.open) element.showModal();
       if (openDialog !== kind && element.open) element.close();
     }
-  }, [openDialog]);
+    if (openDialog === "settings" && settingsLayout === "floating") {
+      settingsCategoryRef.current?.focus();
+    }
+  }, [openDialog, settingsLayout]);
 
   useEffect(() => {
     const element = permissionDialogRef.current;
@@ -2745,6 +2771,7 @@ export function CopilotWorkspace({
       activeTurnId,
       surface: !savedWorkspace.ok ? "repair" : !location ? "folder" : surface,
       dialog: controlProtected ? "human-only" : openDialog,
+      settingsCategory,
       agentId: selectedAgentId,
       dashboardAgentId: dashboardId,
       busy,
@@ -2812,6 +2839,17 @@ export function CopilotWorkspace({
         case "workspace_open_dialog":
           showWorkspace();
           openDialogFrom(action.dialog);
+          break;
+        case "settings_select_category":
+          if (openDialog !== "settings") {
+            throw new Error("Open Settings before selecting a category");
+          }
+          if (settingsLayout !== "floating") {
+            throw new Error(
+              "Settings categories can only be selected in the floating layout",
+            );
+          }
+          setSettingsCategory(action.category);
           break;
         case "workspace_close_dialog":
           setOpenDialog(null);
@@ -3247,7 +3285,7 @@ export function CopilotWorkspace({
     (message) => message.role === "activity",
   );
   const agentManagement = (
-    <section>
+    <section data-settings-category="agents">
       <h3>Agents</h3>
       <p>
         Import personal agent references and link their existing conversations.
@@ -3324,6 +3362,158 @@ export function CopilotWorkspace({
       )}
     </section>
   );
+  const updatesSettings = <DesktopUpdates mode="settings" />;
+  const appControlSettings = (
+    <section data-settings-category="app-control">
+      <h3>Local app control</h3>
+      <FleetPanel
+        visible={openDialog === "settings"}
+        cwd={location?.cwd ?? ""}
+        agents={inventory?.agents ?? []}
+      />
+      <p>
+        MCP and REST access is off by default. Native owner approval is required
+        to enable and connect. Stop revokes every connection.
+      </p>
+      <button
+        type="button"
+        className="quiet"
+        data-ui-action="settings_app_control"
+        disabled={appControl.changing}
+        onClick={() => void appControl.toggle()}
+      >
+        {appControl.status.enabled
+          ? "Stop app control"
+          : "Enable app control"}
+      </button>
+      {appControl.status.enabled && (
+        <p>
+          Endpoint: <code>{appControl.status.endpoint}</code>
+          <br />
+          Private connection file: <code>{appControl.status.discoveryFile}</code>
+        </p>
+      )}
+      {appControl.problem && <p role="alert">{appControl.problem}</p>}
+    </section>
+  );
+  const appearanceSettings = (
+    <section data-settings-category="appearance">
+      <h3>Appearance</h3>
+      <label htmlFor="copilot-theme">Theme</label>
+      <select
+        id="copilot-theme"
+        data-ui-action="settings_theme"
+        value={theme}
+        onChange={(event) =>
+          changeTheme(event.target.value as ThemePreference)
+        }
+      >
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="system">Match system</option>
+      </select>
+      {themeSyncWarning && <InlineFailure problem={themeSyncWarning} />}
+      <label className="copilot-checkbox-row">
+        <input
+          type="checkbox"
+          data-ui-action="settings_auto_scroll"
+          checked={autoScrollEnabled}
+          onChange={(event) => changeAutoScroll(event.target.checked)}
+        />
+        Automatically follow new messages
+      </label>
+      <label className="copilot-checkbox-row">
+        <input
+          type="checkbox"
+          data-ui-action="settings_snap_scroll"
+          checked={snapScrollEnabled}
+          onChange={(event) => {
+            setSnapScrollEnabled(event.target.checked);
+            writeSnapScrollPreference(event.target.checked);
+          }}
+        />
+        Snap to messages when not streaming
+      </label>
+      <label className="copilot-checkbox-row">
+        <input
+          type="checkbox"
+          role="switch"
+          data-ui-action="settings_layout"
+          checked={settingsLayout === "floating"}
+          aria-describedby="copilot-settings-layout-description"
+          onChange={(event) =>
+            changeSettingsLayout(
+              event.target.checked ? "floating" : "integrated",
+            )
+          }
+        />
+        Floating settings card
+      </label>
+      <p id="copilot-settings-layout-description" className="hint">
+        Open Settings as a floating card with a category side pane. Turn off to
+        use the integrated Settings.
+      </p>
+    </section>
+  );
+  const workspaceSettings = (
+    <section data-settings-category="workspace">
+      <h3>Working folder</h3>
+      <label htmlFor="copilot-folder-input">Folder</label>
+      <div className="row">
+        <input
+          id="copilot-folder-input"
+          data-ui-action="settings_folder"
+          type="text"
+          value={locationInput}
+          disabled={busy}
+          onChange={(event) => setLocationInput(event.target.value)}
+        />
+        <button
+          type="button"
+          data-ui-action="settings_folder"
+          disabled={busy}
+          onClick={() => void applyLocation()}
+        >
+          Apply
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          data-ui-action="settings_browse_folder"
+          disabled={busy}
+          onClick={() => void browseLocation()}
+        >
+          Browse...
+        </button>
+      </div>
+      <p className="copilot-folder-home">Home: {workspace.home}</p>
+      {locationProblem && <InlineFailure problem={locationProblem} />}
+    </section>
+  );
+  const agentConfigurationSettings = (
+    <section data-settings-category="agents">
+      <h3>Agent configuration</h3>
+      <button
+        type="button"
+        className="quiet"
+        data-ui-action="workspace_inspect_agent"
+        onClick={() => openAgentSettings(currentAgent.id)}
+      >
+        {currentAgent.name} settings
+      </button>
+    </section>
+  );
+  const settingsSections: {
+    category: SettingsCategory;
+    content: ReactNode;
+  }[] = [
+    { category: "agents", content: agentManagement },
+    { category: "updates", content: updatesSettings },
+    { category: "app-control", content: appControlSettings },
+    { category: "appearance", content: appearanceSettings },
+    { category: "workspace", content: workspaceSettings },
+    { category: "agents", content: agentConfigurationSettings },
+  ];
 
   return (
     <main
@@ -4412,138 +4602,117 @@ export function CopilotWorkspace({
       <dialog
         ref={settingsDialogRef}
         data-ui-action="workspace_close_dialog"
-        className="copilot-dialog"
+        className={`copilot-dialog${settingsLayout === "floating" ? " copilot-settings-floating" : ""}`}
         aria-labelledby="copilot-settings-title"
+        onClick={(event) => {
+          if (
+            settingsLayout === "floating" &&
+            event.target === event.currentTarget
+          ) {
+            setOpenDialog(null);
+          }
+        }}
         onClose={() => handleDialogClosed("settings")}
       >
-        <div className="copilot-dialog-header">
-          <h2 id="copilot-settings-title">Settings</h2>
-          <button
-            type="button"
-            className="quiet"
-            data-ui-action="workspace_close_dialog"
-            onClick={() => setOpenDialog(null)}
+        <div
+          className={`copilot-settings-layout${settingsLayout === "integrated" ? " is-integrated" : ""}`}
+        >
+          <aside
+            className="copilot-settings-sidebar"
+            hidden={settingsLayout !== "floating"}
           >
-            Close
-          </button>
-        </div>
-        <div className="copilot-dialog-body">
-          {agentManagement}
-          <DesktopUpdates mode="settings" />
-          <section>
-            <h3>Local app control</h3>
-            <FleetPanel
-              visible={openDialog === "settings"}
-              cwd={location?.cwd ?? ""}
-              agents={inventory?.agents ?? []}
-            />
-            <p>
-              MCP and REST access is off by default. Native owner approval is
-              required to enable and connect. Stop revokes every connection.
-            </p>
-            <button
-              type="button"
-              className="quiet"
-              data-ui-action="settings_app_control"
-              disabled={appControl.changing}
-              onClick={() => void appControl.toggle()}
-            >
-              {appControl.status.enabled
-                ? "Stop app control"
-                : "Enable app control"}
-            </button>
-            {appControl.status.enabled && (
-              <p>
-                Endpoint: <code>{appControl.status.endpoint}</code>
-                <br />
-                Private connection file:{" "}
-                <code>{appControl.status.discoveryFile}</code>
-              </p>
-            )}
-            {appControl.problem && <p role="alert">{appControl.problem}</p>}
-          </section>
-          <section>
-            <h3>Appearance</h3>
-            <label htmlFor="copilot-theme">Theme</label>
-            <select
-              id="copilot-theme"
-              data-ui-action="settings_theme"
-              value={theme}
-              onChange={(event) =>
-                changeTheme(event.target.value as ThemePreference)
+            <h2
+              id={
+                settingsLayout === "floating"
+                  ? "copilot-settings-title"
+                  : undefined
               }
             >
-              <option value="dark">Dark</option>
-              <option value="light">Light</option>
-              <option value="system">Match system</option>
-            </select>
-            {themeSyncWarning && <InlineFailure problem={themeSyncWarning} />}
-            <label className="copilot-checkbox-row">
-              <input
-                type="checkbox"
-                data-ui-action="settings_auto_scroll"
-                checked={autoScrollEnabled}
-                onChange={(event) => changeAutoScroll(event.target.checked)}
-              />
-              Automatically follow new messages
-            </label>
-            <label className="copilot-checkbox-row">
-              <input
-                type="checkbox"
-                data-ui-action="settings_snap_scroll"
-                checked={snapScrollEnabled}
-                onChange={(event) => {
-                  setSnapScrollEnabled(event.target.checked);
-                  writeSnapScrollPreference(event.target.checked);
-                }}
-              />
-              Snap to messages when not streaming
-            </label>
-          </section>
-          <section>
-            <h3>Working folder</h3>
-            <label htmlFor="copilot-folder-input">Folder</label>
-            <div className="row">
-              <input
-                id="copilot-folder-input"
-                data-ui-action="settings_folder"
-                type="text"
-                value={locationInput}
-                disabled={busy}
-                onChange={(event) => setLocationInput(event.target.value)}
-              />
-              <button
-                type="button"
-                data-ui-action="settings_folder"
-                disabled={busy}
-                onClick={() => void applyLocation()}
-              >
-                Apply
-              </button>
+              Settings
+            </h2>
+            <nav aria-label="Settings categories">
+              {SETTINGS_CATEGORIES.map((category) => (
+                <button
+                  key={category.id}
+                  ref={
+                    settingsCategory === category.id
+                      ? settingsCategoryRef
+                      : undefined
+                  }
+                  type="button"
+                  className="copilot-settings-category"
+                  data-ui-action="settings_select_category"
+                  aria-current={
+                    settingsCategory === category.id ? "page" : undefined
+                  }
+                  onClick={() => setSettingsCategory(category.id)}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={category.icon} />
+                  </svg>
+                  <span>{category.label}</span>
+                </button>
+              ))}
+            </nav>
+          </aside>
+          <div className="copilot-settings-panel">
+            <div className="copilot-dialog-header">
+              {settingsLayout === "floating" ? (
+                <h3 id="copilot-settings-category-title">
+                  {
+                    SETTINGS_CATEGORIES.find(
+                      (category) => category.id === settingsCategory,
+                    )?.label
+                  }
+                </h3>
+              ) : (
+                <h2
+                  id={
+                    settingsLayout === "integrated"
+                      ? "copilot-settings-title"
+                      : undefined
+                  }
+                >
+                  Settings
+                </h2>
+              )}
               <button
                 type="button"
                 className="quiet"
-                data-ui-action="settings_browse_folder"
-                disabled={busy}
-                onClick={() => void browseLocation()}
+                data-ui-action="workspace_close_dialog"
+                onClick={() => setOpenDialog(null)}
               >
-                Browse...
+                Close
               </button>
             </div>
-            <p className="copilot-folder-home">Home: {workspace.home}</p>
-            {locationProblem && <InlineFailure problem={locationProblem} />}
-          </section>
-          <section>
-            <h3>Agent configuration</h3>
-            <button
-              type="button"
-              className="quiet"
-              data-ui-action="workspace_inspect_agent"
-              onClick={() => openAgentSettings(currentAgent.id)}
+            <div
+              className={`copilot-dialog-body${settingsLayout === "floating" ? " copilot-settings-category-body" : ""}`}
+              aria-labelledby={
+                settingsLayout === "floating"
+                  ? "copilot-settings-category-title"
+                  : "copilot-settings-title"
+              }
             >
-              {currentAgent.name} settings
-            </button>
-          </section>
+              {settingsSections.map((section, index) => {
+                const inactive =
+                  settingsLayout === "floating" &&
+                  settingsCategory !== section.category;
+                return (
+                  <div
+                    key={`${section.category}-${index}`}
+                    hidden={inactive}
+                    inert={inactive}
+                  >
+                    {section.content}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </dialog>
 

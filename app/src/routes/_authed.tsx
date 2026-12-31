@@ -1,4 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useContext } from "react";
+import { SettingsOpenContext } from "@/components/settings/settings-layout-provider";
 import { currentUserQueryOptions, needsOnboarding } from "../lib/auth/queries";
 import { CopilotProvider } from "../lib/copilot/provider";
 import { AppHotkeys } from "../lib/hotkeys/app-hotkeys";
@@ -22,10 +24,18 @@ export const Route = createFileRoute("/_authed")({
   },
   // Mounted INSIDE the authed boundary, not at the root: the runtime endpoint requires a session, so
   // a provider above the sign-in gate would open a run for a visitor who has not signed in yet.
-  component: () => (
+  component: AuthedComponent,
+});
+
+function AuthedComponent() {
+  const { background } = Route.useRouteContext();
+  const settingsOpen = useContext(SettingsOpenContext);
+  // The settings route is rendered over the background router, which already owns these effects.
+  if (!background) return <Outlet />;
+  return (
     <CopilotProvider>
-      <AppHotkeys />
+      {!settingsOpen && <AppHotkeys />}
       <Outlet />
     </CopilotProvider>
-  ),
-});
+  );
+}

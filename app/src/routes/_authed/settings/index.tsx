@@ -6,9 +6,10 @@ import {
   PageShell,
 } from "@/components/layout/page-shell";
 import { StandingInstructions } from "@/components/settings/standing-instructions";
+import { SettingsItem as Item } from "@/components/settings/settings-item";
+import { useSettingsLayout } from "@/components/settings/settings-layout-provider";
 import { useTheme } from "@/components/theme-provider";
 import {
-  Item,
   ItemActions,
   ItemContent,
   ItemDescription,
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/_authed/settings/")({
 
 function RouteComponent() {
   const { dark, setDark } = useTheme();
+  const { layout, setLayout } = useSettingsLayout();
 
   /*
    * The measurements that used to be written out here now live in `PageShell`, which Skills, Admin
@@ -52,6 +54,25 @@ function RouteComponent() {
                 aria-label="Dark theme"
                 checked={dark}
                 onCheckedChange={setDark}
+              />
+            </ItemActions>
+          </Item>
+          <Separator />
+          <Item size="sm">
+            <ItemContent>
+              <ItemTitle>Floating settings card</ItemTitle>
+              <ItemDescription>
+                Open Settings as a floating card with a category side pane. Turn
+                off to use the integrated Settings.
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Switch
+                aria-label="Floating settings card"
+                checked={layout === "floating"}
+                onCheckedChange={(checked) =>
+                  setLayout(checked ? "floating" : "integrated")
+                }
               />
             </ItemActions>
           </Item>

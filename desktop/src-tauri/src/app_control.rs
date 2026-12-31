@@ -104,6 +104,9 @@ pub enum Action {
     WorkspaceOpenDialog {
         dialog: Dialog,
     },
+    SettingsSelectCategory {
+        category: SettingsCategory,
+    },
     WorkspaceCloseDialog {},
     WorkspaceEditDraft {
         text: String,
@@ -138,6 +141,16 @@ pub enum Dialog {
     Settings,
     Resources,
     Conversations,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SettingsCategory {
+    Agents,
+    Appearance,
+    Workspace,
+    AppControl,
+    Updates,
 }
 
 impl Action {
@@ -1502,6 +1515,11 @@ fn operation_schema() -> Value {
             json!({"dialog":{"type":"string","enum":["settings","resources","conversations"]}}),
             vec!["dialog"],
         ),
+        (
+            "settings_select_category",
+            json!({"category":{"type":"string","enum":["agents","appearance","workspace","app-control","updates"]}}),
+            vec!["category"],
+        ),
         ("workspace_close_dialog", json!({}), vec![]),
         (
             "workspace_edit_draft",
@@ -2050,6 +2068,34 @@ mod tests {
             schema["properties"]["expected"]["additionalProperties"],
             false
         );
+        assert_eq!(
+            schema["properties"]["operation"]["oneOf"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|operation| {
+                    operation["properties"]["action"]["const"] == "settings_select_category"
+                })
+                .unwrap()["properties"]["category"]["enum"],
+            json!([
+                "agents",
+                "appearance",
+                "workspace",
+                "app-control",
+                "updates"
+            ])
+        );
+        let category_action: Action = serde_json::from_value(json!({
+            "action": "settings_select_category",
+            "category": "app-control"
+        }))
+        .unwrap();
+        assert!(matches!(
+            category_action,
+            Action::SettingsSelectCategory {
+                category: SettingsCategory::AppControl
+            }
+        ));
         assert_eq!(
             f.post("/v1/dispatch")
                 .header("X-Darbot-Connection", &rest)

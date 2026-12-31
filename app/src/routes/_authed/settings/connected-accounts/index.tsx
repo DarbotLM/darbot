@@ -14,8 +14,8 @@ import {
   PageShell,
 } from "@/components/layout/page-shell";
 import { RowMark } from "@/components/layout/row-mark";
+import { SettingsItem as Item } from "@/components/settings/settings-item";
 import {
-  Item,
   ItemActions,
   ItemContent,
   ItemDescription,

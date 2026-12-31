@@ -27,6 +27,10 @@ export type ControlAction =
       action: "workspace_open_dialog";
       dialog: "settings" | "resources" | "conversations";
     }
+  | {
+      action: "settings_select_category";
+      category: "agents" | "appearance" | "workspace" | "app-control" | "updates";
+    }
   | { action: "workspace_edit_draft"; text: string }
   | { action: "workspace_new_chat"; agentId: string }
   | { action: "workspace_open_chat"; conversationId: string }
@@ -48,6 +52,12 @@ export type ControlState = ControlIdentity & {
   window: { id: "main"; widget: boolean; front: boolean };
   surface: string;
   dialog: string | null;
+  settingsCategory:
+    | "agents"
+    | "appearance"
+    | "workspace"
+    | "app-control"
+    | "updates";
   agentId: string;
   dashboardAgentId: string | null;
   busy: boolean;
@@ -150,6 +160,14 @@ export function verifyOutcome(
     case "workspace_open_dialog":
       if (state.dialog !== action.dialog)
         throw new Error("Dialog did not open");
+      break;
+    case "settings_select_category":
+      if (
+        state.dialog !== "settings" ||
+        state.settingsCategory !== action.category
+      ) {
+        throw new Error("Settings category did not become visible");
+      }
       break;
     case "workspace_close_dialog":
       if (state.dialog !== null) throw new Error("Dialog did not close");

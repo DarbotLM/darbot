@@ -96,6 +96,10 @@ a container deployment just to start Copilot. Appearance defaults to dark, with
 persisted light/system overrides and scrolling preferences. Profile and resource
 views show CLI-owned configuration without exposing authentication tokens.
 
+Settings opens as a floating card with categories by default. Turn off
+**Floating settings card** in desktop Appearance or web Preferences to use the
+integrated layout. The choice is saved locally and is separate in each app.
+
 Choose **Widget** to turn the desktop workspace into a resizable, frameless
 floating live tile. **Chat** / **Tile** flips between live agent status and the
 workspace without remounting the conversation or disconnecting its runtime.

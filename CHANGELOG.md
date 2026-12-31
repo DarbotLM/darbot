@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open desktop and web Settings in a floating category card by default, with
+  an appearance preference for the integrated layout.
 - Gen-Audio uses `GENAI_MEDIA_ROOT` for shared artifacts, speech workers
   and voice references. Set the 7B model directories separately in the
   launcher. Shared copies are verified by SHA-256 and preserve existing
