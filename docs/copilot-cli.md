@@ -293,7 +293,9 @@ Click an agent's sidebar icon to inspect its settings, history, and chat
 disclosure. Model, reasoning, and mode controls remain runtime-negotiated and
 appear only for the inspected agent's active session. Inspecting another agent
 does not switch or reconfigure the current session. General appearance and
-working-folder settings stay in **Settings**. Other
+working-folder settings stay in **Settings**. Settings opens as a floating
+category card by default; turn off **Floating settings card** under Appearance
+to use the integrated layout. The choice is saved locally. Other
 providers still require the separate container deployment setup. Profile-scoped
 multi-provider routing, lavamem, OneDrive/MSAL, and an independent terminal are
 not implemented by these UI tabs.
